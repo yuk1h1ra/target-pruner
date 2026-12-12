@@ -1,0 +1,9 @@
+user_pref("xpinstall.signatures.required", false);
+user_pref("extensions.webextensions.uuids", "{\"m0@target-pruner.test\":\"7e759b71-da3b-47f3-b882-73db9775258e\"}");
+user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "127.0.0.1");
+user_pref("network.proxy.http_port", 8080);
+user_pref("network.proxy.no_proxies_on", "");
+user_pref("network.proxy.allow_hijacking_localhost", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("browser.aboutwelcome.enabled", false);

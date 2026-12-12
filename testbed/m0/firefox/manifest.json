@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Target Pruner M0",
+  "version": "1.0",
+  "browser_specific_settings": {"gecko": {"id": "m0@target-pruner.test"}},
+  "background": {"scripts": ["background.js"]},
+  "permissions": ["webRequest", "webNavigation", "tabs", "alarms"],
+  "host_permissions": ["http://m0.test/*", "http://127.0.0.1/*"],
+  "content_scripts": [{"matches": ["http://m0.test/*"], "js": ["content.js"], "all_frames": true, "run_at": "document_start"}]
+}
