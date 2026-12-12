@@ -1,0 +1,3 @@
+preferences pid=336 read=null java=25.0.5.1+2-LTS
+preferences pid=336 wrote=/tmp/m1-fixture.sqlite
+preferences pid=882 read=/tmp/m1-fixture.sqlite java=25.0.5.1+2-LTS
