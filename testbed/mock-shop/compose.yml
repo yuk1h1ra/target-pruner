@@ -1,0 +1,21 @@
+services:
+  shop:
+    image: python:3.12-slim
+    command: [python, /app/shop.py]
+    volumes:
+      - ./shop.py:/app/shop.py:ro
+    ports:
+      - '127.0.0.1:8090:8090'
+    networks:
+      default:
+        aliases: [shop.mock]
+  sso:
+    image: python:3.12-slim
+    command: [python, /app/shop.py, --sso]
+    volumes:
+      - ./shop.py:/app/shop.py:ro
+    ports:
+      - '127.0.0.1:8091:8091'
+    networks:
+      default:
+        aliases: [sso.mock]

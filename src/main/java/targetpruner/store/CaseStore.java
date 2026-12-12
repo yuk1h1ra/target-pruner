@@ -1,6 +1,8 @@
 package targetpruner.store;
 
 import org.sqlite.JDBC;
+import targetpruner.core.Analysis;
+import targetpruner.core.OutputSelector;
 import targetpruner.model.Capture;
 import targetpruner.model.CaseInfo;
 
@@ -17,10 +19,11 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 public final class CaseStore implements AutoCloseable {
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final String APP_VERSION = "0.1";
     private final Connection db;
     private final Path path;
@@ -62,10 +65,12 @@ public final class CaseStore implements AutoCloseable {
                                 linkConfidence TEXT NOT NULL DEFAULT 'NONE', linkReason TEXT,
                                 browserRequestId TEXT, transitionOverride TEXT,
                                 reviewCleared INTEGER NOT NULL DEFAULT 0,
-                                editedFields TEXT NOT NULL DEFAULT '[]'
+                                editedFields TEXT NOT NULL DEFAULT '[]',
+                                selectedByPath INTEGER NOT NULL DEFAULT 0
                             )
                             """);
                     sql.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+                    createAnalysisTables(sql);
                     sql.execute("PRAGMA user_version=" + VERSION);
                 }
                 try (PreparedStatement insert = db.prepareStatement(
@@ -103,7 +108,7 @@ public final class CaseStore implements AutoCloseable {
             if (version > VERSION) {
                 throw new SQLException("この案件は新しい版の Target Pruner で作られています");
             }
-            if (version != VERSION) {
+            if (version < 1) {
                 throw new SQLException("Target Pruner の案件形式を確認できません");
             }
             CaseStore store = new CaseStore(path, db);
@@ -111,11 +116,55 @@ public final class CaseStore implements AutoCloseable {
                 throw new SQLException("案件ファイルの整合性を確認できません");
             }
             configure(db);
+            if (version == 1) store.migrateV1();
             return store;
-        } catch (SQLException | RuntimeException failure) {
-            db.close();
+        } catch (IOException | SQLException | RuntimeException failure) {
+            try {
+                db.close();
+            } catch (SQLException closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
             throw failure;
         }
+    }
+
+    private static void createAnalysisTables(Statement sql) throws SQLException {
+        sql.execute("CREATE TABLE dup_group (dupKey TEXT NOT NULL PRIMARY KEY, groupNo INTEGER NOT NULL UNIQUE)");
+        sql.execute("""
+                CREATE TABLE override (kind TEXT NOT NULL, host TEXT NOT NULL, scopeKey TEXT NOT NULL,
+                                       decision TEXT NOT NULL, PRIMARY KEY (kind, host, scopeKey))
+                """);
+    }
+
+    private void migrateV1() throws IOException, SQLException {
+        Path backup = path.resolveSibling(path.getFileName() + ".bak-v1");
+        if (!Files.exists(backup)) copyTo(backup);
+        transaction(db, () -> {
+            if (!"1".equals(scalar(db, "PRAGMA user_version"))) return;
+            try (Statement sql = db.createStatement()) {
+                sql.execute("ALTER TABLE exchange ADD COLUMN selectedByPath INTEGER NOT NULL DEFAULT 0");
+                createAnalysisTables(sql);
+                CaseAnalysis.recalculate(db, analysis(), true, true, true);
+                sql.executeUpdate("UPDATE meta SET schemaVersion=2");
+                sql.execute("PRAGMA user_version=2");
+            }
+        });
+    }
+
+    public Analysis analysis() throws SQLException {
+        return CaseAnalysis.load(db);
+    }
+
+    public void saveAnalysis(Analysis analysis, boolean reselect, boolean rebuildKeys) throws SQLException {
+        transaction(db, () -> {
+            boolean overridesChanged = !analysis().overrides().equals(analysis.overrides());
+            CaseAnalysis.save(db, analysis);
+            CaseAnalysis.recalculate(db, analysis, reselect, rebuildKeys || overridesChanged, false);
+        });
+    }
+
+    public List<OutputSelector.Row> representatives(boolean includeBrowserOnly) throws SQLException {
+        return CaseAnalysis.representatives(db, includeBrowserOnly);
     }
 
     private static Connection connect(Path path) throws SQLException {
@@ -150,21 +199,40 @@ public final class CaseStore implements AutoCloseable {
     }
 
     public void write(List<Capture> changes, long now) throws SQLException {
+        write(changes, now, analysis()::classify);
+    }
+
+    void write(List<Capture> changes, long now, Function<Capture.Request, Analysis.RequestDecision> decisions)
+            throws SQLException {
         transaction(db, () -> {
+            Analysis analysis = analysis();
             long next = info().nextCaptureNo();
             long rank = Long.parseLong(scalar(db, "SELECT coalesce(max(manualRank), 0) FROM exchange"));
             try (PreparedStatement request = db.prepareStatement("""
                     INSERT INTO exchange (id, captureNo, manualRank, inScope, host, port, secure,
-                                          method, url, requestedAt, request, responseOmitted)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                          method, url, requestedAt, request, responseOmitted,
+                                          selected, note, selectedByPath, dupKey)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO NOTHING
                     """);
                  PreparedStatement response = db.prepareStatement("""
                     UPDATE exchange SET respondedAt=?, statusCode=?, responseMime=?, response=?
                     WHERE id=? AND inScope=1
+                    """);
+                 PreparedStatement staticResponse = db.prepareStatement("""
+                    UPDATE exchange SET
+                        selected=CASE WHEN EXISTS (SELECT 1 FROM json_each(editedFields) WHERE value='selected')
+                                      THEN selected ELSE 0 END,
+                        note=CASE WHEN EXISTS (SELECT 1 FROM json_each(editedFields) WHERE value IN ('selected','note'))
+                                  THEN note ELSE '' END,
+                        selectedByPath=0
+                    WHERE id=? AND inScope=1 AND selectedByPath=1
                     """)) {
                 for (Capture change : changes) {
                     if (change instanceof Capture.Request row) {
+                        var decision = decisions.apply(row);
+                        var selection = decision.selection();
+                        String key = decision.dupKey();
                         request.setString(1, row.id());
                         request.setLong(2, next);
                         request.setLong(3, rank + 1000);
@@ -177,7 +245,12 @@ public final class CaseStore implements AutoCloseable {
                         request.setLong(10, row.time());
                         request.setBytes(11, row.bytes());
                         request.setBoolean(12, !row.inScope());
+                        request.setBoolean(13, selection.selected());
+                        request.setString(14, selection.note());
+                        request.setBoolean(15, selection.selectedByPath());
+                        request.setString(16, key);
                         if (request.executeUpdate() == 1) {
+                            CaseAnalysis.registerGroup(db, key);
                             next++;
                             rank += 1000;
                         }
@@ -188,6 +261,10 @@ public final class CaseStore implements AutoCloseable {
                         response.setBytes(4, row.bytes());
                         response.setString(5, row.id());
                         response.executeUpdate();
+                        if (analysis.rules().staticMime(row.mime())) {
+                            staticResponse.setString(1, row.id());
+                            staticResponse.executeUpdate();
+                        }
                     }
                 }
             }
