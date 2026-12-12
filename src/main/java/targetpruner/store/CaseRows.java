@@ -1,6 +1,7 @@
 package targetpruner.store;
 
 import targetpruner.core.Analysis;
+import targetpruner.core.RouteTree;
 import targetpruner.model.Capture;
 import targetpruner.model.ExchangeRow;
 
@@ -8,12 +9,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 public final class CaseRows {
     private CaseRows() {}
 
-    public record Snapshot(List<ExchangeRow> rows, String display, String topUrl, Analysis analysis) {}
+    public record Snapshot(List<ExchangeRow> rows, String display, String treeDisplay, String topUrl, Analysis analysis) {}
 
     public record Detail(Capture.Request request, byte[] response, List<Analysis.Field> fields) {}
 
@@ -34,8 +34,10 @@ public final class CaseRows {
                 SELECT id, captureNo, manualRank, source, inScope, host, port, secure, method, url,
                        requestedAt, statusCode, length(response) AS responseLength, responseMime, selected,
                        note, exchange.dupKey, dup_group.groupNo, dupExcluded, linkConfidence, linkReason,
-                       transitionOverride, reviewCleared, responseOmitted
-                FROM exchange LEFT JOIN dup_group USING (dupKey) ORDER BY manualRank, captureNo
+                       transitionOverride, reviewCleared, responseOmitted, representative.value=id AS preferred
+                FROM exchange LEFT JOIN dup_group USING (dupKey)
+                LEFT JOIN settings AS representative ON representative.key='duplicate.representative.' || dup_group.groupNo
+                ORDER BY manualRank, captureNo
                 """)) {
             while (row.next()) {
                 String url = row.getString("url");
@@ -64,10 +66,10 @@ public final class CaseRows {
                         groupNo, row.getBoolean("dupExcluded"), row.getString("linkConfidence"),
                         row.getString("linkReason"), row.getString("transitionOverride"), row.getBoolean("reviewCleared"),
                         row.getBoolean("responseOmitted"), analysis.rules().staticMime(mime)
-                                || analysis.rules().staticPath(segment)));
+                                || analysis.rules().staticPath(segment), row.getBoolean("preferred")));
             }
         }
-        return new Snapshot(List.copyOf(rows), setting(db, "ui.display"), setting(db, "path.topUrl"), analysis);
+        return new Snapshot(List.copyOf(rows), setting(db, "ui.display"), setting(db, "ui.tree"), setting(db, "path.topUrl"), analysis);
     }
 
     static Detail detail(Connection db, String id, Analysis analysis) throws SQLException {
@@ -111,23 +113,63 @@ public final class CaseRows {
         }
     }
 
-    static void move(Connection db, Set<String> ids, String before, String groupMember) throws SQLException {
-        record Rank(String id, long rank, String group) {}
+    static void prefer(Connection db, String id, boolean preferred) throws SQLException {
+        try (var sql = db.prepareStatement("""
+                SELECT groupNo FROM exchange JOIN dup_group USING (dupKey) WHERE id=?
+                """)) {
+            sql.setString(1, id);
+            try (var row = sql.executeQuery()) {
+                if (!row.next()) return;
+                String key = "duplicate.representative." + row.getLong(1);
+                setting(db, key, preferred ? id : "");
+            }
+        }
+    }
+
+    static void reorder(Connection db, String id, String anchor, boolean after) throws SQLException {
+        var order = ranks(db);
+        var moving = order.stream().filter(row -> row.id().equals(id)).findFirst().orElse(null);
+        var target = order.stream().filter(row -> row.id().equals(anchor)).findFirst().orElse(null);
+        if (moving == null || target == null || moving == target || !moving.path().equals(target.path())) return;
+        String before = anchor;
+        if (after) {
+            before = null;
+            for (int i = order.indexOf(target) + 1; i < order.size(); i++) {
+                var next = order.get(i);
+                if (next.path().equals(target.path()) && !next.id().equals(id)) {
+                    before = next.id();
+                    break;
+                }
+            }
+        }
+        move(db, order, id, before);
+    }
+
+    static void attach(Connection db, String id, List<String> path) throws SQLException {
+        var order = ranks(db);
+        if (path.isEmpty() || order.stream().noneMatch(row -> row.path().size() >= path.size()
+                && row.path().subList(0, path.size()).equals(path))) return;
+        var moving = order.stream().filter(row -> row.id().equals(id)).findFirst().orElse(null);
+        if (moving == null) return;
+        edit(db, id, Edit.TRANSITION, String.join(" > ", path));
+        if (!moving.path().equals(path)) move(db, order, id, null);
+    }
+
+    private record Rank(String id, long rank, List<String> path) {}
+
+    private static List<Rank> ranks(Connection db) throws SQLException {
         List<Rank> order = new ArrayList<>();
         try (var sql = db.createStatement(); var row = sql.executeQuery("""
-                SELECT id, manualRank, dupKey FROM exchange ORDER BY manualRank, captureNo
+                SELECT id, manualRank, transitionOverride FROM exchange ORDER BY manualRank, captureNo
                 """)) {
-            while (row.next()) order.add(new Rank(row.getString(1), row.getLong(2), row.getString(3)));
+            while (row.next()) order.add(new Rank(row.getString(1), row.getLong(2), RouteTree.path(row.getString(3))));
         }
-        if (groupMember != null) {
-            String key = order.stream().filter(row -> row.id().equals(groupMember)).map(Rank::group).findFirst().orElse("");
-            if (key.isEmpty()) return;
-            before = order.stream().filter(row -> row.group().equals(key)).findFirst().orElseThrow().id();
-        }
-        if (before != null && ids.contains(before)) return;
-        List<Rank> moving = order.stream().filter(row -> ids.contains(row.id())).toList();
-        if (moving.isEmpty()) return;
-        order.removeAll(moving);
+        return order;
+    }
+
+    private static void move(Connection db, List<Rank> order, String id, String before) throws SQLException {
+        var moving = order.stream().filter(row -> row.id().equals(id)).findFirst().orElseThrow();
+        order.remove(moving);
         int index = order.size();
         if (before != null) {
             index = 0;
@@ -135,18 +177,15 @@ public final class CaseRows {
             if (index == order.size()) return;
         }
         long left = index == 0 ? 0 : order.get(index - 1).rank();
-        long right = index == order.size() ? left + (moving.size() + 1L) * 1000 : order.get(index).rank();
-        long step = (right - left) / (moving.size() + 1L);
+        long right = index == order.size() ? left + 2000 : order.get(index).rank();
+        long step = (right - left) / 2;
         try (var sql = db.prepareStatement("UPDATE exchange SET manualRank=? WHERE id=?")) {
             if (step > 0) {
-                for (Rank row : moving) {
-                    left += step;
-                    sql.setLong(1, left);
-                    sql.setString(2, row.id());
-                    sql.addBatch();
-                }
+                sql.setLong(1, left + step);
+                sql.setString(2, moving.id());
+                sql.addBatch();
             } else {
-                order.addAll(index, moving);
+                order.add(index, moving);
                 for (int i = 0; i < order.size(); i++) {
                     sql.setLong(1, (i + 1L) * 1000);
                     sql.setString(2, order.get(i).id());

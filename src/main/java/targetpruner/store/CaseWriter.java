@@ -20,7 +20,6 @@ import java.util.ArrayDeque;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
@@ -102,8 +101,16 @@ public final class CaseWriter implements AutoCloseable {
         }, true);
     }
 
-    public void moveRows(Object caseSession, Set<String> ids, String before, String groupMember) {
-        withCase(caseSession, () -> store.move(ids, before, groupMember), true);
+    public void attachRow(Object caseSession, String id, List<String> path) {
+        withCase(caseSession, () -> store.attachRow(id, path), true);
+    }
+
+    public void reorderRow(Object caseSession, String id, String anchor, boolean after) {
+        withCase(caseSession, () -> store.reorderRow(id, anchor, after), true);
+    }
+
+    public void preferRow(Object caseSession, String id, boolean preferred) {
+        withCase(caseSession, () -> store.preferRow(id, preferred), true);
     }
 
     public void setOverride(Object caseSession, Rules.OverrideKey key, Rules.Decision value) {
@@ -119,6 +126,10 @@ public final class CaseWriter implements AutoCloseable {
 
     public void saveDisplay(Object caseSession, String display) {
         withCase(caseSession, () -> store.setting("ui.display", display), false);
+    }
+
+    public void saveTreeDisplay(Object caseSession, String display) {
+        withCase(caseSession, () -> store.setting("ui.tree", display), false);
     }
 
     public void saveRules(Object caseSession, Rules rules, String topUrl, boolean reselect, boolean rebuildKeys) {

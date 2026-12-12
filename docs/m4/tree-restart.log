@@ -1,0 +1,26 @@
+    PID                  STARTED
+   3474 Sat Dec 12 19:14:50 2026
+#2 rank=500 selected=1 route='TOP > Orders > Detail' reviewCleared=1 request=[146, '35a860538d812a049cbc5631eba0e263a972983e61406738b510d55d3c67bfac'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#1 rank=1000 selected=1 route='TOP > Orders > Detail' reviewCleared=1 request=[146, 'a451325a1ecb8f36d7c3338458064cbda8a92339935b97e9d046397a516acbba'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#3 rank=3000 selected=1 route='TOP > Cart' reviewCleared=1 request=[152, '4a67871e4a918bc1058c276a6ef87daa2e78e5687524a898d504c84d70bbbf8e'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#4 rank=4000 selected=1 route=None reviewCleared=0 request=[155, 'fa69a3a8a6944a46e44a2e09dc53b64490f327b07e3fd8169b12be38c89eb53c'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#5 rank=5000 selected=1 route=None reviewCleared=0 request=[150, '00986b0f1814527ce567bab5b23368314f612b93c831481cbecddfbc00562a9e'] response=[3145911, '817872e7864662fd1c1c2f0b9d25cbffd51231fe551c6a0cd74a862bc99aba92']
+#6 rank=6000 selected=0 route=None reviewCleared=0 request=[139, '5578bb01a04a21d1ccf6711661beaef567c46629def8f9b340a1269bebbfa858'] response=None
+#7 rank=7000 selected=0 route=None reviewCleared=0 request=[147, '4e6d603c1bcf0b9906ca031e940f1394e7d05f9d8017858da874e30a907d21ee'] response=[231, '0c6fce2f2ce0e44a12b2bfcd860e27f52180a3217ae5aedfeeef7015d043c241']
+Preferred representative: #2
+Display sort: [{'index': 0, 'order': 'ASCENDING'}]
+Tree display: {'inScope': True, 'hideStatic': True, 'hideDuplicates': True, 'search': '', 'collapsed': [['TOP', 'Cart']]}
+PASS: pre-restart persisted edits match the test scenario
+    PID                  STARTED
+   4706 Sat Dec 12 19:48:52 2026
+#2 rank=500 selected=1 route='TOP > Orders > Detail' reviewCleared=1 request=[146, '35a860538d812a049cbc5631eba0e263a972983e61406738b510d55d3c67bfac'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#1 rank=1000 selected=1 route='TOP > Orders > Detail' reviewCleared=1 request=[146, 'a451325a1ecb8f36d7c3338458064cbda8a92339935b97e9d046397a516acbba'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#3 rank=3000 selected=1 route='TOP > Cart' reviewCleared=1 request=[152, '4a67871e4a918bc1058c276a6ef87daa2e78e5687524a898d504c84d70bbbf8e'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#4 rank=4000 selected=1 route=None reviewCleared=0 request=[155, 'fa69a3a8a6944a46e44a2e09dc53b64490f327b07e3fd8169b12be38c89eb53c'] response=[181, 'e30f33027c669e7892193502316f0b03536b4fb27d47b75153a5851d4654f928']
+#5 rank=5000 selected=1 route=None reviewCleared=0 request=[150, '00986b0f1814527ce567bab5b23368314f612b93c831481cbecddfbc00562a9e'] response=[3145911, '817872e7864662fd1c1c2f0b9d25cbffd51231fe551c6a0cd74a862bc99aba92']
+#6 rank=6000 selected=0 route=None reviewCleared=0 request=[139, '5578bb01a04a21d1ccf6711661beaef567c46629def8f9b340a1269bebbfa858'] response=None
+#7 rank=7000 selected=0 route=None reviewCleared=0 request=[147, '4e6d603c1bcf0b9906ca031e940f1394e7d05f9d8017858da874e30a907d21ee'] response=[231, '0c6fce2f2ce0e44a12b2bfcd860e27f52180a3217ae5aedfeeef7015d043c241']
+Preferred representative: #2
+Display sort: [{'index': 0, 'order': 'ASCENDING'}]
+Tree display: {'inScope': True, 'hideStatic': True, 'hideDuplicates': True, 'search': '', 'collapsed': [['TOP', 'Cart']]}
+PASS: GUI edits, stable numbers, display and raw message digests match the pre-restart snapshot

@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,11 +31,22 @@ class CaseRowsTest {
             var original = store.snapshot(store.analysis()).rows();
             assertEquals(original.get(0).group(), original.get(1).group());
             assertNotEquals(original.get(0).group(), original.get(2).group());
-            store.move(Set.of("second"), null, "second");
-            assertEquals(List.of("second", "first", "third"), ids(store));
-            store.move(Set.of("first", "third"), "second", null);
+            store.preferRow("second", true);
+            assertEquals(List.of("first", "second", "third"), ids(store));
+            assertTrue(row(store, "second").preferred());
+            store.edit("third", CaseRows.Edit.TRANSITION, "TOP > Orders", store.analysis());
+            store.attachRow("second", List.of("TOP", "Orders"));
+            assertEquals("TOP > Orders", row(store, "second").transition());
+            assertFalse(row(store, "second").needsReview());
+            store.reorderRow("second", "first", false);
             assertEquals(List.of("first", "third", "second"), ids(store));
-            store.move(Set.of("first"), null, null);
+            store.attachRow("first", List.of("TOP", "Orders"));
+            assertEquals(List.of("third", "second", "first"), ids(store));
+            store.reorderRow("second", "third", false);
+            assertEquals(List.of("second", "third", "first"), ids(store));
+            store.reorderRow("second", "third", true);
+            assertEquals(List.of("third", "second", "first"), ids(store));
+            store.reorderRow("first", "second", true);
             assertEquals(List.of("third", "second", "first"), ids(store));
 
             var analysis = store.analysis();
@@ -69,7 +79,8 @@ class CaseRowsTest {
             assertFalse(edited.selected());
             assertFalse(edited.needsReview());
             assertFalse(row(reopened, "second").needsReview());
-            assertTrue(row(reopened, "third").needsReview());
+            assertFalse(row(reopened, "third").needsReview());
+            assertEquals("TOP > Orders", row(reopened, "second").transition());
             assertEquals("TOP > 注文詳細", edited.transition());
             assertEquals("確認しました\n備考の続き", edited.note());
             assertEquals(response.length, edited.length());

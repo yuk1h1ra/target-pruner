@@ -15,8 +15,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
 import java.awt.*;
-import java.awt.datatransfer.StringSelection;
-import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -45,13 +43,13 @@ final class ExchangeList extends JPanel {
     private final JCheckBox inScope = new JCheckBox("範囲内だけ", true);
     private final JCheckBox selected = new JCheckBox("選定だけ");
     private final JCheckBox review = new JCheckBox("要確認だけ");
-    private final JCheckBox representatives = new JCheckBox("重複の代表だけ");
+    private final JCheckBox representatives = new JCheckBox("重複を隠す");
     private final JCheckBox hideStatic = new JCheckBox("静的ファイルを隠す", true);
     private final JCheckBox hideBrowser = new JCheckBox("Burp 未通過を隠す");
     private final JCheckBox regex = new JCheckBox("正規表現");
     private final JTextField search = new JTextField(14);
     private final JButton methodsButton = new JButton("メソッド");
-    private final JButton manual = new JButton("手動順に戻す");
+    private final JButton manual = new JButton("ツリー順に戻す");
     private final Timer saveTimer;
     private final Set<String> methods = new TreeSet<>();
     private Object session;
@@ -100,9 +98,6 @@ final class ExchangeList extends JPanel {
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.putClientProperty("terminateEditOnFocusLost", true);
-        if (!GraphicsEnvironment.isHeadless()) table.setDragEnabled(true);
-        table.setDropMode(DropMode.INSERT_ROWS);
-        table.setTransferHandler(new RowTransfer());
         for (int index = 0; index < columns.length; index++) {
             var column = table.getColumnModel().getColumn(index);
             columns[index] = column;
@@ -284,7 +279,7 @@ final class ExchangeList extends JPanel {
         });
     }
 
-    private void count() {
+    void count() {
         status.accept("全体 " + model.getRowCount() + "  /  表示 " + table.getRowCount()
                 + "  /  選定 " + model.rows().stream().filter(ExchangeRow::selected).count());
         manual.setEnabled(!sorter.getSortKeys().isEmpty());
@@ -318,14 +313,19 @@ final class ExchangeList extends JPanel {
         if (view < 0) return;
         table.setRowSelectionInterval(view, view);
         var row = model.row(table.convertRowIndexToModel(view));
-        var current = session;
+        showRowMenu(event, session, row, detailRow != null && detailRow.id().equals(row.id()) ? detail.fields() : List.of());
+    }
+
+    void showRowMenu(MouseEvent event, Object current, ExchangeRow row, List<Analysis.Field> fields) {
         var menu = new JPopupMenu();
         menu.add(DetailPane.item(row.selected() ? "選定から外す" : "選定する",
                 () -> writer.editRow(current, row.id(), CaseRows.Edit.SELECTED, !row.selected())));
         var representative = DetailPane.item("この行を代表にする",
-                () -> writer.moveRows(current, Set.of(row.id()), null, row.id()));
-        representative.setEnabled(!model.representative(row));
+                () -> writer.preferRow(current, row.id(), true));
+        representative.setEnabled(row.group() != null && !row.excluded() && !row.preferred());
         menu.add(representative);
+        if (row.preferred()) menu.add(DetailPane.item("代表の指定を解除",
+                () -> writer.preferRow(current, row.id(), false)));
         menu.add(DetailPane.item(row.excluded() ? "重複に戻す" : "重複から外す",
                 () -> writer.editRow(current, row.id(), CaseRows.Edit.EXCLUDED, !row.excluded())));
         var clear = DetailPane.item("要確認を外す",
@@ -340,7 +340,7 @@ final class ExchangeList extends JPanel {
         menu.add(parameters);
         menu.addSeparator();
         menu.add(remove);
-        if (detailRow != null && detailRow.id().equals(row.id())) populateParameters(parameters, detail.fields(), current);
+        populateParameters(parameters, fields, current);
         if (parameters.getItemCount() == 0) {
             parameters.setEnabled(false);
             writer.readDetail(current, row.id(), data -> SwingUtilities.invokeLater(() -> {
@@ -350,7 +350,7 @@ final class ExchangeList extends JPanel {
                 }
             }));
         }
-        menu.show(table, event.getX(), event.getY());
+        menu.show(event.getComponent(), event.getX(), event.getY());
     }
 
     private void populateParameters(JMenu menu, List<Analysis.Field> fields, Object current) {
@@ -463,12 +463,11 @@ final class ExchangeList extends JPanel {
         public Component getTableCellRendererComponent(JTable table, Object value, boolean highlighted,
                                                        boolean focus, int row, int column) {
             int index = table.convertColumnIndexToModel(column);
-            Object displayed = index == 14 && value instanceof Long time ? ExchangeTableModel.time(time) : value;
-            super.getTableCellRendererComponent(table, displayed, highlighted, focus, row, column);
             var exchange = model.row(table.convertRowIndexToModel(row));
-            setFont(table.getFont().deriveFont(index == ExchangeTableModel.GROUP && model.representative(exchange)
-                    ? Font.BOLD : table.getFont().getStyle()));
-            if (!highlighted && "BROWSER".equals(exchange.source())) setForeground(Color.GRAY);
+            Object displayed = index == ExchangeTableModel.GROUP ? model.duplicateLabel(exchange)
+                    : index == 14 && value instanceof Long time ? ExchangeTableModel.time(time) : value;
+            super.getTableCellRendererComponent(table, displayed, highlighted, focus, row, column);
+            if (!highlighted && ("BROWSER".equals(exchange.source()) || !model.representative(exchange))) setForeground(Color.GRAY);
             else setForeground(highlighted ? table.getSelectionForeground() : table.getForeground());
             return this;
         }
@@ -478,43 +477,4 @@ final class ExchangeList extends JPanel {
         return value.regionMatches(true, 0, "<html>", 0, 6) ? " " + value : value;
     }
 
-    private final class RowTransfer extends TransferHandler {
-        private Set<String> moving = Set.of();
-        private Object sourceSession;
-
-        @Override public int getSourceActions(JComponent component) { return MOVE; }
-
-        @Override
-        protected Transferable createTransferable(JComponent component) {
-            if (!sorter.getSortKeys().isEmpty()) {
-                status.accept("手動順の表示でだけ動かせます");
-                return null;
-            }
-            moving = Set.copyOf(selectedIds());
-            sourceSession = session;
-            return moving.isEmpty() ? null : new StringSelection("");
-        }
-
-        @Override
-        public boolean canImport(TransferSupport support) {
-            return support.isDrop() && sourceSession == session && !moving.isEmpty() && sorter.getSortKeys().isEmpty();
-        }
-
-        @Override
-        public boolean importData(TransferSupport support) {
-            if (!canImport(support) || table.getRowCount() == 0) return false;
-            int view = ((JTable.DropLocation) support.getDropLocation()).getRow();
-            int index = view < table.getRowCount() ? table.convertRowIndexToModel(view)
-                    : table.convertRowIndexToModel(table.getRowCount() - 1) + 1;
-            String before = index < model.getRowCount() ? model.row(index).id() : null;
-            writer.moveRows(session, moving, before, null);
-            return true;
-        }
-
-        @Override
-        protected void exportDone(JComponent component, Transferable data, int action) {
-            moving = Set.of();
-            sourceSession = null;
-        }
-    }
 }

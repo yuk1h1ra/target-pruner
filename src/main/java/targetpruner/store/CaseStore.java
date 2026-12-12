@@ -193,8 +193,16 @@ public final class CaseStore implements AutoCloseable {
         CaseRows.delete(db, id);
     }
 
-    void move(java.util.Set<String> ids, String before, String groupMember) throws SQLException {
-        transaction(db, () -> CaseRows.move(db, ids, before, groupMember));
+    void attachRow(String id, List<String> path) throws SQLException {
+        transaction(db, () -> CaseRows.attach(db, id, path));
+    }
+
+    void reorderRow(String id, String anchor, boolean after) throws SQLException {
+        transaction(db, () -> CaseRows.reorder(db, id, anchor, after));
+    }
+
+    void preferRow(String id, boolean preferred) throws SQLException {
+        transaction(db, () -> CaseRows.prefer(db, id, preferred));
     }
 
     void setting(String key, String value) throws SQLException {

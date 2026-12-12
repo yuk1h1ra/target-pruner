@@ -30,28 +30,26 @@ def verify(path, snapshot):
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
         rows = db.execute("SELECT * FROM exchange ORDER BY manualRank, captureNo").fetchall()
-        assert [row["captureNo"] for row in rows] == [5, 2, 1, 3, 4, 6, 7]
+        assert sorted(row["captureNo"] for row in rows) == list(range(1, 8))
         by_number = {row["captureNo"]: row for row in rows}
-        note = by_number[1]
-        assert not note["selected"] and note["note"] == "M4 checked\nSecond line"
-        assert note["transitionOverride"] == "TOP > Orders > Detail"
-        assert note["reviewCleared"] and by_number[2]["reviewCleared"] and by_number[2]["selected"]
-        assert note["dupKey"] != by_number[2]["dupKey"]
-        assert by_number[3]["dupKey"] == by_number[4]["dupKey"]
+        first, second, third = (by_number[i] for i in (1, 2, 3))
+        assert first["transitionOverride"] == second["transitionOverride"] == "TOP > Orders > Detail"
+        assert second["manualRank"] < first["manualRank"] and second["reviewCleared"]
+        assert third["transitionOverride"] == "TOP > Cart"
+        assert by_number[4]["transitionOverride"] is None and not by_number[4]["reviewCleared"]
+        assert first["dupKey"] == second["dupKey"]
+        chosen = db.execute("""
+            SELECT value FROM settings JOIN dup_group ON key='duplicate.representative.' || groupNo
+            WHERE dupKey=?
+        """, (second["dupKey"],)).fetchone()[0]
+        assert chosen == second["id"]
         assert by_number[6]["responseOmitted"] and by_number[6]["response"] is None
         large = by_number[5]["response"]
         assert large.split(b"\r\n\r\n", 1)[1] == bytes(range(256)) * 12288
-        overrides = [list(row) for row in db.execute(
-            "SELECT kind, host, scopeKey, decision FROM override ORDER BY kind, host, scopeKey"
-        )]
-        assert overrides == [
-            ["PARAM", "shop.mock", "action", "LITERAL"],
-            ["SEGMENT", "shop.mock", '[[""],["shop"],["orders"]]', "LITERAL"],
-        ]
         display = json.loads(db.execute("SELECT value FROM settings WHERE key='ui.display'").fetchone()[0])
         assert display["sort"] == [{"index": 0, "order": "ASCENDING"}]
-        top_url = db.execute("SELECT value FROM settings WHERE key='path.topUrl'").fetchone()[0]
-        assert top_url == "http://shop.mock:8090/shop/"
+        tree_display = json.loads(db.execute("SELECT value FROM settings WHERE key='ui.tree'").fetchone()[0])
+        assert tree_display["hideDuplicates"] and ["TOP", "Cart"] in tree_display["collapsed"]
         data = []
         for row in rows:
             fields = dict(row)
@@ -60,11 +58,12 @@ def verify(path, snapshot):
                 fields[key] = None if raw is None else [len(raw), hashlib.sha256(raw).hexdigest()]
             data.append(fields)
             print(f'#{row["captureNo"]} rank={row["manualRank"]} selected={row["selected"]} '
-                  f'reviewCleared={row["reviewCleared"]} request={fields["request"]} response={fields["response"]}')
-        print("Overrides:", overrides)
+                  f'route={row["transitionOverride"]!r} reviewCleared={row["reviewCleared"]} '
+                  f'request={fields["request"]} response={fields["response"]}')
+        print("Preferred representative: #2")
         print("Display sort:", display["sort"])
-        print("TOP URL:", top_url)
-        result = {"rows": data, "display": display, "overrides": overrides, "topUrl": top_url}
+        print("Tree display:", tree_display)
+        result = {"rows": data, "display": display, "treeDisplay": tree_display, "preferred": chosen}
         if snapshot.exists():
             assert json.loads(snapshot.read_text()) == result
             print("PASS: GUI edits, stable numbers, display and raw message digests match the pre-restart snapshot")

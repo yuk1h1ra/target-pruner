@@ -1,6 +1,7 @@
 package targetpruner.ui;
 
 import targetpruner.model.ExchangeRow;
+import targetpruner.core.RouteTree;
 import targetpruner.store.CaseRows;
 import targetpruner.store.CaseWriter;
 
@@ -8,9 +9,7 @@ import javax.swing.table.AbstractTableModel;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 final class ExchangeTableModel extends AbstractTableModel {
     static final String[] HEADERS = {"#", "選定", "重複", "要確認", "通信元", "範囲", "ホスト", "メソッド",
@@ -23,7 +22,7 @@ final class ExchangeTableModel extends AbstractTableModel {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
     private final CaseWriter writer;
     private List<ExchangeRow> rows = List.of();
-    private Set<String> representatives = Set.of();
+    private DuplicateDisplay duplicates = new DuplicateDisplay(List.of());
     private Object session;
 
     ExchangeTableModel(CaseWriter writer) {
@@ -32,19 +31,15 @@ final class ExchangeTableModel extends AbstractTableModel {
 
     void replace(Object caseSession, List<ExchangeRow> updated) {
         session = caseSession;
-        rows = updated;
-        var seen = new HashSet<String>();
-        var first = new HashSet<String>();
-        for (var row : rows) {
-            if (row.dupKey().isEmpty() || seen.add(row.dupKey())) first.add(row.id());
-        }
-        representatives = first;
+        rows = RouteTree.build(updated).ordered();
+        duplicates = new DuplicateDisplay(rows);
         fireTableDataChanged();
     }
 
     List<ExchangeRow> rows() { return rows; }
     ExchangeRow row(int index) { return rows.get(index); }
-    boolean representative(ExchangeRow row) { return representatives.contains(row.id()); }
+    boolean representative(ExchangeRow row) { return duplicates.representative(row); }
+    String duplicateLabel(ExchangeRow row) { return duplicates.label(row); }
 
     @Override public int getColumnCount() { return HEADERS.length; }
     @Override public int getRowCount() { return rows.size(); }

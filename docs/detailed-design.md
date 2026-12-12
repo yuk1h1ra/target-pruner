@@ -75,9 +75,10 @@
 | --- | --- | --- | --- | --- |
 | 永続 ID（`Exchange.id`） | 各行 | 取得時に UUID | 変わらない | 他のすべての参照のキー（設計§6） |
 | 取得番号（`captureNo`） | 各行 | 案件内で取得した順に 1, 2, 3…（`CaseInfo.nextCaptureNo`） | 変わらない | 画面の「#」列。人が行を指すときの番号 |
-| 手動の並び順（`manualRank`） | 各行 | 取得時に「最大値 + 1000」 | ドラッグ・「この行を代表にする」でだけ変わる | 重複グループの代表と出力順を決める（設計§4） |
+| 操作内の通信順（`manualRank`） | 各行 | 取得時に「最大値 + 1000」 | 同じ操作内でのドラッグで変わる | 同じ操作に属する通信を並べる |
 | 表示の並び順 | 行の外（`settings` の表示状態） | 列見出しのクリック | 自由に変わる | 見た目だけ。他の値を変えない |
 | 重複番号（`dupGroupNo`） | 重複キーごと（`dup_group` 表） | 新しい重複キーが現れた順に 1, 2, 3… | キーが同じ限り変わらない | 画面の「重複」列 |
+| 手動の代表 | 案件設定（`duplicate.representative.<重複番号>`） | 右クリックで行の永続 ID を指定 | 指定・解除で変わる | 重複グループで優先する通信 |
 | 出力の No. | 持たない | 出力のたびに 1 から（設計§4） | 毎回 | CSV／Excel だけ |
 
 - **Burp の履歴番号は持たない**（レビューC3 の結論）。理由: Community では Burp を再起動すると履歴の番号が初めからになり、翌日には別の通信を指してしまう。取得番号が同じ役目（人が行を指す番号）を果たす。同じ Burp を起動している間だけ要る対応（要求と応答の結び付け）は、`InterceptedRequest#messageId()` をメモリー上で使う（§8.1）。`messageId()` は Javadoc で「1 組の要求と応答に固有の ID」とされている。Proxy 履歴の `ProxyHttpRequestResponse#id()` と同じ値かは**未確認**だが、この設計では使わない。
@@ -103,7 +104,7 @@
 | --- | --- | --- | --- |
 | `id` | UUID | 必須 | 永続 ID |
 | `captureNo` | long | 必須 | 取得番号（一意） |
-| `manualRank` | long | 必須 | 手動の並び順 |
+| `manualRank` | long | 必須 | 操作内の通信順 |
 | `source` | enum `BURP` / `BROWSER` / `BOTH` | 必須 | どちらで見えたか。`BROWSER` は Burp 未通過（§10.5） |
 | `inScope` | bool | 必須 | 取得時に Target scope の範囲内だったか（`HttpRequest#isInScope()`） |
 | `host` / `port` / `secure` | string / int / bool | `BROWSER` 以外は必須 | 通信先（レビューA5）。`HttpRequest#httpService()` の `host()`・`port()`・`secure()` |
@@ -345,9 +346,9 @@ dupKey = METHOD | scheme://host:port | 正規化したパス | クエリのキ�
 ### 6.7 出力行の選び方（設計§4）
 
 `OutputSelector`:
-1. 全行から `selected == true` の行を採る（表示条件は見ない）。既定では `source == BROWSER`（Burp 未通過）の行を除く（§10.5）。
-2. `dupKey` ごとにまとめ、各グループで `manualRank` が最も小さい行を代表とする。
-3. 代表を `manualRank` の順に並べ、No. を 1 から振る。
+1. 全通信で経路ツリーを組み立て、操作内の通信、子の操作の順に深さ優先でたどる。経路未確定は末尾に置く。
+2. この順序のうち `selected == true` の行を候補にする。既定では `source == BROWSER`（Burp 未通過）の行を除く（§10.5）。
+3. `dupKey` ごとに、手動で指定した代表が候補にあれば採る。なければ候補の先頭を採る。代表のツリー上の位置の順に No. を 1 から振る。
 4. 代表の行の実値と経路を出す（§11.2）。
 
 ## 7. 経路の木（設計§1、レビューA6）
@@ -586,7 +587,13 @@ M5 の測定で要確認の割合が高すぎたときに限り、計画§8.4 �
 
 ## 10. 画面
 
-Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の中を、上から「案件バー」「フィルターバー」「表」「下段」「状態バー」に分ける。設定は同じタブの中の小さなタブ「設定」に置く（`registerSettingsPanel` は使わない。理由: 設定は案件ごとに持つので、案件の画面の中にあるほうが分かりやすい）。
+Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の中に、案件バー、「経路ツリー」「一覧」「設定」のタブ、状態バーを置く。通信を選ぶと下段に原文と詳細を出す。初期表示は経路ツリーとする。
+
+### 10.0 経路ツリー
+
+- 経路を `>` で分け、同じ経路の先頭部分を共通の操作にまとめる。操作は太字にし、選定数 / 通信数を表示する。操作内の通信を `manualRank` 順に並べ、その下に子の操作を出す。
+- M4 の操作は手動経路から組み立てる。兄弟操作の表示順は、その枝で最も小さい取得番号の順を暫定で用いる。経路を作れない通信は最後の「経路未確定（要確認 N）」に並べる。
+- 操作の開閉と「すべて開く」「すべて閉じる」を用意する。「重複を隠す」は他の表示条件を掛ける前に決めた代表を表示する。手動代表が現在のグループに属さなければ既定の代表を使う。
 
 ### 10.1 案件バーと状態バー
 
@@ -599,7 +606,7 @@ Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の
 | --- | --- | --- | --- |
 | # | 取得番号 | 可 | 不可 |
 | 選定 | チェック | 可 | 可（`editedFields` に `selected`） |
-| 重複 | 重複番号。代表の行は太字 | 可 | 不可 |
+| 重複 | 重複番号。代表には ★ を付け、同じグループの他の行は灰色 | 可 | 不可 |
 | 要確認 | 要確認なら「要確認」。カーソルを当てると `linkReason` | 可 | 右クリックで外す |
 | 通信元 | `Burp`／`両方`／`Burp 未通過` | 可 | 不可 |
 | 範囲 | 範囲内／範囲外 | 可 | 不可 |
@@ -623,9 +630,9 @@ Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の
 
 ### 10.4 並べ替え（レビューB1）
 
-- **手動の並び順の表示**（列見出しの並べ替えを外した状態。「手動順に戻す」ボタン）のときだけ、行をドラッグできる。複数行をまとめて動かせる。理由: 列で並べ替えた表示の中で動かすと、どこに入れたのかが手動の並び順の上で決まらない。
-- 列で並べ替えているときにドラッグしようとしたら、状態バーに「手動順の表示でだけ動かせます」と出す。
-- 右クリックの「この行を代表にする」: その行の `manualRank` を、同じ重複グループの今の代表の `manualRank` より小さく、かつその直前の行より大きい値にする（間が詰まっていれば §3.1 の振り直し）。どの表示でも使える。
+- 経路ツリーで通信を操作にドロップすると、その操作の経路を `transitionOverride` に保存し、要確認を解除する。既存の操作に結び付けた通信は、その操作内の末尾に追加する。
+- 同じ操作の通信行の間にドロップすると、その操作内の通信順を変える。一覧では列による表示順を変えられる。
+- 右クリックの「この行を代表にする」は、並び順を保ったまま重複グループの代表の永続 ID を保存する。
 
 ### 10.5 ブラウザーでしか見えない通信（レビューB3）
 
@@ -637,6 +644,7 @@ Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の
 ### 10.6 下段
 
 - 左右に分ける。左: Request／Response（`createHttpRequestEditor(EditorOptions.READ_ONLY)`、`createHttpResponseEditor(EditorOptions.READ_ONLY)`）。`setRequest` には、保存した通信先と原文から `HttpRequest.httpRequest(HttpService.httpService(host, port, secure), ByteArray.byteArray(bytes))` で作り直したものを渡す（いずれも jar で確認）。範囲外で応答を保存していない行は「範囲外のため応答は保存していません」と出す。
+  - 512 KiB を超えるメッセージは、全バイトを 4 KiB ごとに読める 16 進表示にする（オーナー承認）。
 - 右上: 経路。今の経路と確度・理由、根から順に辺のラベル。「経路を手で直す」で文字列を直せる（`transitionOverride`）。「手で直したものを消す」で木から作る経路に戻す。
 - 右中: パラメーターの一覧（名前、値、判定（ID・動作・値）、上書きの有無）。右クリックで判定を上書き（§6.6）。パスの段も同じ一覧に「パスの 2 段目」として出す。
 - 右下: 備考（複数行）。
@@ -680,7 +688,7 @@ Burp のタブ「Target Pruner」（`api.userInterface().registerSuiteTab`）の
 
 | 列 | 作り方 |
 | --- | --- |
-| No. | 出力の順に 1 から |
+| No. | §6.7 のツリー深さ優先順で 1 から |
 | メソッド | `method` |
 | URL | §11.2 |
 | パラメーター | §11.2 |
@@ -776,7 +784,7 @@ browser-extension/
 | `InitialSelector` | 設計§2 の各例: クエリも本文も空の POST、PUT・PATCH・DELETE（パラメーターなし）、パラメーターなしの GET、`GET /api/orders/42`（選定＋備考の文言）、静的画像、`v` だけ・`_` だけ・`utm_*` だけの GET、`GET /report.png?id=42`、範囲外、OPTIONS、応答が後から静的と分かった場合、人が直した行に当て直さないこと |
 | `PathSegmentClassifier`／`ValueClassifier` | 数字、UUID、16 進、トークン、英単語、`true`、空、日本語、`v2` のような短い英数字（ID にしない）、上書き |
 | `DupKeyBuilder` | `/users/123/orders` と `/users/124/orders` が同じ、`action=add` と `action=remove` が別、`q=shoes` と `q=bag` が同じ、`a[]=1&a[]=2` と `a[]=1` が同じ、フォーム・multipart（ファイル部分）・JSON（入れ子、配列、動作キー）・GraphQL（`operationName`、名前なし、配列でのまとめ送り、GET）・XML（本文がまったく同じならまとめ、1 バイトでも違えば別）、自由入力の名前（`keyword`・`email`）、`dupExcluded` |
-| `OutputSelector` | 表示条件と無関係、`manualRank` で先頭、`selected` だけ、Burp 未通過の既定除外、番号の振り直し |
+| `OutputSelector` | 表示条件と無関係、経路ツリーの深さ優先順、指定した代表、`selected` だけ、Burp 未通過の既定除外、番号の振り直し |
 | `PageKey`／`PathTree` | 新しい画面、戻る・リンクで戻ったときの枝分かれ、URL 入力・ブックマーク・新しいタブで根から、最短への付け替えと子孫の深さ、輪ができないこと、ハッシュでの画面切り替え |
 | `RequestMatcher`／`ActionAttributor` | 1 対 1、同じ URL の同時通信、窓の外、本文の要約の一致と不一致、操作 0・1・2 つ、ナビゲーション中の通信、`tabId = -1`、遅れて届いたイベントでのやり直し、人が直した経路を変えないこと |
 | `SequenceTracker` | 重複、抜けと `missing`、`gap`、セッションごとの独立 |

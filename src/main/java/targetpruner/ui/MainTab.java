@@ -28,6 +28,7 @@ public final class MainTab extends JPanel {
     private final CaseWriter writer;
     private final Preferences preferences;
     private final ExchangeList exchanges;
+    private final RouteTreePane tree;
     private final SettingsPane settings;
     private final JTabbedPane pages = new JTabbedPane();
     private Path path;
@@ -40,7 +41,8 @@ public final class MainTab extends JPanel {
         this.preferences = preferences;
         caseInfo.putClientProperty("html.disable", true);
         settings = new SettingsPane(writer);
-        exchanges = new ExchangeList(writer, ui, counts::setText, settings::showSnapshot);
+        exchanges = new ExchangeList(writer, ui, this::listStatus, this::snapshot);
+        tree = new RouteTreePane(writer, ui, exchanges, this::treeStatus);
         JButton create = new JButton("案件を作る");
         create.addActionListener(event -> choose(true, true));
         JButton open = new JButton("案件を開く");
@@ -49,7 +51,7 @@ public final class MainTab extends JPanel {
         previous.addActionListener(event -> open(Path.of(preferences.getString(LAST_CASE))));
         close.setEnabled(false);
         close.addActionListener(event -> {
-            exchanges.saveDisplay();
+            saveDisplay();
             writer.closeCase();
         });
         saveAs.addActionListener(event -> choose(true, false));
@@ -77,9 +79,15 @@ public final class MainTab extends JPanel {
         top.add(alert, BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
 
-        pages.addTab("通信一覧", exchanges);
+        pages.addTab("経路ツリー", tree);
+        pages.addTab("一覧", exchanges);
         pages.addTab("設定", new JScrollPane(settings));
         pages.setEnabledAt(1, false);
+        pages.setEnabledAt(2, false);
+        pages.addChangeListener(event -> {
+            if (pages.getSelectedIndex() == 1) exchanges.count();
+            else tree.updateStatus();
+        });
         pages.setVisible(false);
         add(pages, BorderLayout.CENTER);
 
@@ -103,8 +111,13 @@ public final class MainTab extends JPanel {
         caseInfo.setText(path == null ? "" : state.name() + "  |  " + path);
         close.setEnabled(path != null);
         pages.setEnabledAt(1, path != null);
+        pages.setEnabledAt(2, path != null);
         pages.setVisible(path != null);
-        if (path == null) pages.setSelectedIndex(0);
+        if (path == null) {
+            pages.setSelectedIndex(0);
+            tree.clear();
+            counts.setText("");
+        }
         exchanges.refresh(state.session());
         alert.setVisible(state.error() != null);
         saveAs.setVisible(state.unsaved() > 0 && path != null);
@@ -145,7 +158,7 @@ public final class MainTab extends JPanel {
                     JOptionPane.PLAIN_MESSAGE, null, null, defaultName);
             if (name != null) {
                 String input = name.toString().strip();
-                exchanges.saveDisplay();
+                saveDisplay();
                 writer.open(chosen, input.isEmpty() ? defaultName : input, recovery -> false);
             }
         } else if (sourceBackup != null) {
@@ -158,8 +171,26 @@ public final class MainTab extends JPanel {
     }
 
     private void open(Path chosen) {
-        exchanges.saveDisplay();
+        saveDisplay();
         writer.open(chosen, null, this::confirmRecovery);
+    }
+
+    private void snapshot(Object session, targetpruner.store.CaseRows.Snapshot snapshot) {
+        settings.showSnapshot(session, snapshot);
+        tree.snapshot(session, snapshot);
+    }
+
+    private void listStatus(String text) {
+        if (pages.getSelectedIndex() == 1) counts.setText(text);
+    }
+
+    private void treeStatus(String text) {
+        if (path != null && pages.getSelectedIndex() != 1) counts.setText(text);
+    }
+
+    private void saveDisplay() {
+        exchanges.saveDisplay();
+        tree.saveDisplay();
     }
 
     private boolean confirmRecovery(Path recovery) {
