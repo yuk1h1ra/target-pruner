@@ -1,0 +1,5 @@
+accepted 204
+bad-host 403
+bad-token 403
+bad-origin 403
+absent-origin 403

@@ -1,0 +1,15 @@
+services:
+  m0:
+    image: target-pruner-m0:local
+    build: .
+    shm_size: 512m
+    user: "${M0_UID:-1000}:${M0_GID:-1000}"
+    extra_hosts:
+      - "m0.test:127.0.0.1"
+    environment:
+      DISPLAY: ":91"
+      HOME: /tmp/m0-home
+    volumes:
+      - .:/work:ro
+      - ${M0_EVIDENCE_DIR:-../../docs/m0}:/evidence
+    command: ["/bin/sh", "/work/start.sh"]

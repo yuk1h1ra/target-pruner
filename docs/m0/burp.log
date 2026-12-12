@@ -1,0 +1,325 @@
+Burp=Burp Suite Community Edition 2026.12.2-55479 Java=25.0.5.1+2-LTS java.home=/opt/burp/jre jdk.httpserver=true
+SQLite value=m0 version=3.51.1
+bridge listening 127.0.0.1:18790
+proxy request id=0 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=0 http://firefox-portal-detection.com/generate_204
+proxy request id=2 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=3 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=2 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=3 http://firefox-portal-detection.com/success.txt?ipv6
+proxy request id=4 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=4 http://firefox-portal-detection.com/generate_204
+proxy request id=5 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=6 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=5 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=6 http://firefox-portal-detection.com/success.txt?ipv6
+proxy request id=8 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=8 http://firefox-portal-detection.com/generate_204
+proxy request id=10 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=9 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=9 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=10 http://firefox-portal-detection.com/success.txt?ipv6
+proxy request id=12 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=12 http://firefox-portal-detection.com/generate_204
+proxy request id=14 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=13 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=14 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=13 http://firefox-portal-detection.com/success.txt?ipv4
+proxy request id=16 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=16 http://firefox-portal-detection.com/generate_204
+proxy request id=18 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=17 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=18 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=17 http://firefox-portal-detection.com/success.txt?ipv4
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"curl-control"}
+bridge host origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+bridge token origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+bridge origin origin=http://m0.test:8090 method=POST
+bridge origin origin=null method=POST
+proxy request id=19 GET http://m0.test:8090/shop/ inScope=true
+proxy response id=19 http://m0.test:8090/shop/
+proxy request id=20 GET http://m0.test:8090/outside inScope=false
+proxy response id=20 http://m0.test:8090/outside
+scope inside=true outside=false
+history id=1 GET http://firefox-portal-detection.com/generate_204
+history id=2 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=3 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=4 GET http://firefox-portal-detection.com/generate_204
+history id=5 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=6 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=7 GET http://firefox-portal-detection.com/generate_204
+history id=8 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=9 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=10 GET http://firefox-portal-detection.com/generate_204
+history id=11 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=12 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=13 GET http://firefox-portal-detection.com/generate_204
+history id=14 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=15 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=16 GET http://m0.test:8090/shop/
+history id=17 GET http://m0.test:8090/outside
+proxy request id=22 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=22 http://firefox-portal-detection.com/generate_204
+proxy request id=23 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=24 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=23 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=24 http://firefox-portal-detection.com/success.txt?ipv6
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"permissions","details":{"origins":["http://m0.test/*","http://127.0.0.1/*"],"data_collection":[],"permissions":["webRequest","webNavigation","tabs","alarms"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"tab","details":{"id":2}}
+proxy request id=25 GET http://m0.test:8090/shop/ inScope=true
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"220","url":"http://m0.test:8090/shop/","method":"GET","type":"main_frame","timeStamp":1797079930350,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":null}}
+proxy response id=25 http://m0.test:8090/shop/
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/","timeStamp":1797079930372,"frameId":0,"parentFrameId":-1,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"typed","transitionQualifiers":["from_address_bar"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"223","url":"http://m0.test:8090/shop/frame","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"GET","type":"sub_frame","timeStamp":1797079930392,"tabId":2,"frameId":15032385537,"parentFrameId":0,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[{"frameId":0,"url":"http://m0.test:8090/shop/"}],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"parentDocumentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"224","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"GET","type":"image","timeStamp":1797079930393,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":null}}
+proxy request id=26 GET http://m0.test:8090/shop/frame inScope=true
+proxy request id=27 GET http://m0.test:8090/favicon.ico inScope=false
+proxy response id=26 http://m0.test:8090/shop/frame
+proxy response id=27 http://m0.test:8090/favicon.ico
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/frame","timeStamp":1797079930408,"frameId":15032385537,"parentFrameId":0,"documentId":"6cfdcbab-9401-5c78-a45e-c8bbc7097754","parentDocumentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"auto_subframe","transitionQualifiers":[]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"click","details":{"event":"click","label":"Measure alarm","timeStamp":1797079937788,"tabId":2,"frameId":0}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"click","details":{"event":"click","label":"Send request bodies","timeStamp":1797079937881,"tabId":2,"frameId":0}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"229","url":"http://m0.test:8090/shop/body/POST","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"POST","type":"xmlhttprequest","timeStamp":1797079937882,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":{"raw":[{"text":"{\"method\":\"POST\"}"}],"lenientFormData":null}}}
+proxy request id=28 POST http://m0.test:8090/shop/body/POST inScope=true
+proxy response id=28 http://m0.test:8090/shop/body/POST
+proxy request id=29 PUT http://m0.test:8090/shop/body/PUT inScope=true
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"232","url":"http://m0.test:8090/shop/body/PUT","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"PUT","type":"xmlhttprequest","timeStamp":1797079937888,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":{"raw":[{"text":"{\"method\":\"PUT\"}"}],"lenientFormData":null}}}
+proxy response id=29 http://m0.test:8090/shop/body/PUT
+proxy request id=30 PATCH http://m0.test:8090/shop/body/PATCH inScope=true
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"234","url":"http://m0.test:8090/shop/body/PATCH","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"PATCH","type":"xmlhttprequest","timeStamp":1797079937892,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":{"raw":[{"text":"{\"method\":\"PATCH\"}"}],"lenientFormData":null}}}
+proxy response id=30 http://m0.test:8090/shop/body/PATCH
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"236","url":"http://m0.test:8090/shop/body/DELETE","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"DELETE","type":"xmlhttprequest","timeStamp":1797079937896,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":{"raw":[{"text":"{\"method\":\"DELETE\"}"}],"lenientFormData":null}}}
+proxy request id=31 DELETE http://m0.test:8090/shop/body/DELETE inScope=true
+proxy response id=31 http://m0.test:8090/shop/body/DELETE
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"click","details":{"event":"click","label":"Open link","timeStamp":1797079938487,"tabId":2,"frameId":0}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"239","url":"http://m0.test:8090/shop/link","originUrl":"http://m0.test:8090/shop/","method":"GET","type":"main_frame","timeStamp":1797079938490,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":null}}
+proxy request id=32 GET http://m0.test:8090/shop/link inScope=true
+proxy response id=32 http://m0.test:8090/shop/link
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/link","timeStamp":1797079938513,"frameId":0,"parentFrameId":-1,"documentId":"1ac9d20e-87ca-8495-3422-e5f07e63a9a8","tabId":2,"windowId":1,"transitionType":"link","transitionQualifiers":[]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"242","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/link","documentUrl":"http://m0.test:8090/shop/link","method":"GET","type":"image","timeStamp":1797079938519,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"1ac9d20e-87ca-8495-3422-e5f07e63a9a8","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079938789,"periodInMinutes":0.016666666666666666,"observedAt":1797079938790}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/frame","timeStamp":1797079939104,"frameId":15032385537,"parentFrameId":0,"documentId":"6cfdcbab-9401-5c78-a45e-c8bbc7097754","parentDocumentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"auto_subframe","transitionQualifiers":["forward_back"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/","timeStamp":1797079939104,"frameId":0,"parentFrameId":-1,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"link","transitionQualifiers":["forward_back"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"247","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"GET","type":"image","timeStamp":1797079939110,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/link","timeStamp":1797079939634,"frameId":0,"parentFrameId":-1,"documentId":"1ac9d20e-87ca-8495-3422-e5f07e63a9a8","tabId":2,"windowId":1,"transitionType":"link","transitionQualifiers":["forward_back"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"250","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/link","documentUrl":"http://m0.test:8090/shop/link","method":"GET","type":"image","timeStamp":1797079939641,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"1ac9d20e-87ca-8495-3422-e5f07e63a9a8","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079939789,"periodInMinutes":0.016666666666666666,"observedAt":1797079939791}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/frame","timeStamp":1797079940164,"frameId":15032385537,"parentFrameId":0,"documentId":"6cfdcbab-9401-5c78-a45e-c8bbc7097754","parentDocumentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"auto_subframe","transitionQualifiers":["forward_back"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/","timeStamp":1797079940164,"frameId":0,"parentFrameId":-1,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","tabId":2,"windowId":1,"transitionType":"link","transitionQualifiers":["forward_back"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"255","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/","documentUrl":"http://m0.test:8090/shop/","method":"GET","type":"image","timeStamp":1797079940173,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"d55cd165-a723-fb2d-67e7-dee0d2a58e25","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"click","details":{"event":"click","label":"Open new tab","timeStamp":1797079940685,"tabId":2,"frameId":0}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"tab","details":{"id":3,"openerTabId":2}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"258","url":"http://m0.test:8090/shop/new","originUrl":"http://m0.test:8090/shop/","method":"GET","type":"main_frame","timeStamp":1797079940701,"tabId":3,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":null}}
+proxy request id=33 GET http://m0.test:8090/shop/new inScope=true
+proxy response id=33 http://m0.test:8090/shop/new
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/new","timeStamp":1797079940717,"frameId":0,"parentFrameId":-1,"documentId":"4c9421bc-3d18-6dbe-84fd-718abb8069b5","tabId":3,"windowId":1,"transitionType":"link","transitionQualifiers":[]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"262","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/new","documentUrl":"http://m0.test:8090/shop/new","method":"GET","type":"image","timeStamp":1797079940724,"tabId":3,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"4c9421bc-3d18-6dbe-84fd-718abb8069b5","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079940790,"periodInMinutes":0.016666666666666666,"observedAt":1797079940791}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079941790,"periodInMinutes":0.016666666666666666,"observedAt":1797079941792}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"enter","details":{"event":"enter","label":"Search","timeStamp":1797079941918,"tabId":2,"frameId":0}}
+proxy request id=34 POST http://m0.test:8090/shop/form inScope=true
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"267","url":"http://m0.test:8090/shop/form","originUrl":"http://m0.test:8090/shop/","method":"POST","type":"main_frame","timeStamp":1797079941924,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":{"formData":{"q":["fixture"]}}}}
+proxy response id=34 http://m0.test:8090/shop/form
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"267","url":"http://m0.test:8090/shop/submitted","originUrl":"http://m0.test:8090/shop/","method":"GET","type":"main_frame","timeStamp":1797079941928,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":null}}
+proxy request id=35 GET http://m0.test:8090/shop/submitted inScope=true
+proxy response id=35 http://m0.test:8090/shop/submitted
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/shop/submitted","timeStamp":1797079941945,"frameId":0,"parentFrameId":-1,"documentId":"9ecbc0b5-28a3-7b1e-83ae-8221e339e1aa","tabId":2,"windowId":1,"transitionType":"link","transitionQualifiers":["server_redirect"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"271","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/shop/submitted","documentUrl":"http://m0.test:8090/shop/submitted","method":"GET","type":"image","timeStamp":1797079941954,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"9ecbc0b5-28a3-7b1e-83ae-8221e339e1aa","requestBody":null}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079942791,"periodInMinutes":0.016666666666666666,"observedAt":1797079942791}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079943791,"periodInMinutes":0.016666666666666666,"observedAt":1797079943792}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079944792,"periodInMinutes":0.016666666666666666,"observedAt":1797079944793}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079945792,"periodInMinutes":0.016666666666666666,"observedAt":1797079945793}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079946793,"periodInMinutes":0.016666666666666666,"observedAt":1797079946794}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079947793,"periodInMinutes":0.016666666666666666,"observedAt":1797079947795}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079948794,"periodInMinutes":0.016666666666666666,"observedAt":1797079948796}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079949795,"periodInMinutes":0.016666666666666666,"observedAt":1797079949796}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079950795,"periodInMinutes":0.016666666666666666,"observedAt":1797079950797}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079951796,"periodInMinutes":0.016666666666666666,"observedAt":1797079951797}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079952796,"periodInMinutes":0.016666666666666666,"observedAt":1797079952798}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079953797,"periodInMinutes":0.016666666666666666,"observedAt":1797079953798}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079954797,"periodInMinutes":0.016666666666666666,"observedAt":1797079954799}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079955798,"periodInMinutes":0.016666666666666666,"observedAt":1797079955798}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079956798,"periodInMinutes":0.016666666666666666,"observedAt":1797079956799}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079957799,"periodInMinutes":0.016666666666666666,"observedAt":1797079957800}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079958800,"periodInMinutes":0.016666666666666666,"observedAt":1797079958800}}
+proxy request id=37 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=37 http://firefox-portal-detection.com/generate_204
+proxy request id=39 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=38 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=39 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=38 http://firefox-portal-detection.com/success.txt?ipv4
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079959800,"periodInMinutes":0.016666666666666666,"observedAt":1797079959802}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079960801,"periodInMinutes":0.016666666666666666,"observedAt":1797079960803}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079961802,"periodInMinutes":0.016666666666666666,"observedAt":1797079961804}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079962803,"periodInMinutes":0.016666666666666666,"observedAt":1797079962804}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079963804,"periodInMinutes":0.016666666666666666,"observedAt":1797079963807}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079964805,"periodInMinutes":0.016666666666666666,"observedAt":1797079964807}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079965807,"periodInMinutes":0.016666666666666666,"observedAt":1797079965808}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079966807,"periodInMinutes":0.016666666666666666,"observedAt":1797079966811}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079967810,"periodInMinutes":0.016666666666666666,"observedAt":1797079967812}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079968810,"periodInMinutes":0.016666666666666666,"observedAt":1797079968812}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"alarm","details":{"name":"1797079937789","scheduledTime":1797079969811,"periodInMinutes":0.016666666666666666,"observedAt":1797079969812}}
+proxy request id=40 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=40 http://firefox-portal-detection.com/generate_204
+proxy request id=42 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=42 http://firefox-portal-detection.com/generate_204
+proxy request id=43 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=44 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=44 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=43 http://firefox-portal-detection.com/success.txt?ipv4
+proxy request id=46 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=46 http://firefox-portal-detection.com/generate_204
+proxy request id=48 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=47 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=47 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=48 http://firefox-portal-detection.com/success.txt?ipv6
+proxy request id=50 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=50 http://firefox-portal-detection.com/generate_204
+proxy request id=51 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=52 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=51 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=52 http://firefox-portal-detection.com/success.txt?ipv6
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"tab","details":{"id":2}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"permissions","details":{"origins":["http://m0.test/*","http://127.0.0.1/*"],"data_collection":[],"permissions":["webRequest","webNavigation","tabs","alarms"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"53","url":"http://m0.test:8090/outside","method":"GET","type":"main_frame","timeStamp":1797080001968,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"requestBody":null}}
+proxy request id=53 GET http://m0.test:8090/outside inScope=false
+proxy response id=53 http://m0.test:8090/outside
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"navigation","details":{"url":"http://m0.test:8090/outside","timeStamp":1797080001987,"frameId":0,"parentFrameId":-1,"documentId":"b1034912-a9cf-5d31-6251-e33d8a576785","tabId":2,"windowId":1,"transitionType":"typed","transitionQualifiers":["from_address_bar"]}}
+bridge accepted origin=moz-extension://7e759b71-da3b-47f3-b882-73db9775258e method=POST
+event {"event":"request","details":{"requestId":"56","url":"http://m0.test:8090/favicon.ico","originUrl":"http://m0.test:8090/outside","documentUrl":"http://m0.test:8090/outside","method":"GET","type":"image","timeStamp":1797080002001,"tabId":2,"frameId":0,"parentFrameId":-1,"incognito":false,"thirdParty":false,"cookieStoreId":"firefox-default","proxyInfo":{"connectionIsolationKey":"","failoverTimeout":1800,"host":"127.0.0.1","port":8080,"proxyAuthorizationHeader":"","proxyDNS":false,"type":"http","username":""},"ip":null,"frameAncestors":[],"urlClassification":{"firstParty":[],"thirdParty":[]},"requestSize":0,"responseSize":0,"documentId":"b1034912-a9cf-5d31-6251-e33d8a576785","requestBody":null}}
+scope inside=true outside=false
+history id=1 GET http://firefox-portal-detection.com/generate_204
+history id=2 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=3 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=4 GET http://firefox-portal-detection.com/generate_204
+history id=5 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=6 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=7 GET http://firefox-portal-detection.com/generate_204
+history id=8 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=9 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=10 GET http://firefox-portal-detection.com/generate_204
+history id=11 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=12 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=13 GET http://firefox-portal-detection.com/generate_204
+history id=14 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=15 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=16 GET http://m0.test:8090/shop/
+history id=17 GET http://m0.test:8090/outside
+history id=18 GET http://firefox-portal-detection.com/generate_204
+history id=19 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=20 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=21 GET http://m0.test:8090/shop/
+history id=22 GET http://m0.test:8090/shop/frame
+history id=23 GET http://m0.test:8090/favicon.ico
+history id=24 POST http://m0.test:8090/shop/body/POST
+history id=25 PUT http://m0.test:8090/shop/body/PUT
+history id=26 PATCH http://m0.test:8090/shop/body/PATCH
+history id=27 DELETE http://m0.test:8090/shop/body/DELETE
+history id=28 GET http://m0.test:8090/shop/link
+history id=29 GET http://m0.test:8090/shop/new
+history id=30 POST http://m0.test:8090/shop/form
+history id=31 GET http://m0.test:8090/shop/submitted
+history id=32 GET http://firefox-portal-detection.com/generate_204
+history id=33 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=34 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=35 GET http://firefox-portal-detection.com/generate_204
+history id=36 GET http://firefox-portal-detection.com/generate_204
+history id=37 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=38 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=39 GET http://firefox-portal-detection.com/generate_204
+history id=40 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=41 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=42 GET http://firefox-portal-detection.com/generate_204
+history id=43 GET http://firefox-portal-detection.com/success.txt?ipv4
+history id=44 GET http://firefox-portal-detection.com/success.txt?ipv6
+history id=45 GET http://m0.test:8090/outside
+proxy request id=55 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=55 http://firefox-portal-detection.com/generate_204
+proxy request id=57 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy request id=56 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy response id=57 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=56 http://firefox-portal-detection.com/success.txt?ipv4
+proxy request id=59 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=59 http://firefox-portal-detection.com/generate_204
+proxy request id=60 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=61 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=60 http://firefox-portal-detection.com/success.txt?ipv4
+proxy response id=61 http://firefox-portal-detection.com/success.txt?ipv6
+proxy request id=63 GET http://firefox-portal-detection.com/generate_204 inScope=false
+proxy response id=63 http://firefox-portal-detection.com/generate_204
+proxy request id=64 GET http://firefox-portal-detection.com/success.txt?ipv4 inScope=false
+proxy request id=65 GET http://firefox-portal-detection.com/success.txt?ipv6 inScope=false
+proxy response id=65 http://firefox-portal-detection.com/success.txt?ipv6
+proxy response id=64 http://firefox-portal-detection.com/success.txt?ipv4
