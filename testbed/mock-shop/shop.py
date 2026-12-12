@@ -1,0 +1,53 @@
+import base64
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+SSO = '--sso' in sys.argv
+PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/X2cAAAAASUVORK5CYII=')
+HOME = '''<!doctype html><html lang="ja"><meta charset="utf-8"><title>Mock Shop</title>
+<h1>模擬ショップ</h1>
+<form action="/shop/search"><label>検索語 <input name="q"></label><button>検索</button></form>
+<ul><li>注文 41 <a href="/shop/orders/41">詳細</a> <button class="cancel" data-id="41">キャンセル</button>
+<li>注文 42 <a href="/shop/orders/42">詳細</a> <button class="cancel" data-id="42">キャンセル</button></ul>
+<button id="product">商品詳細（API 3 本）</button>
+<button id="spa">カートへ</button>
+<output id="cart"></output>
+<a href="http://sso.mock:8091/signin" target="_blank" rel="noopener">SSO</a>
+<script>
+document.querySelectorAll('.cancel').forEach(button => button.onclick = () =>
+  fetch('/shop/orders/' + button.dataset.id, {method:'DELETE'}));
+product.onclick = () => Promise.all(['/shop/products/41','/shop/delay/2','/shop/delay/8'].map(url => fetch(url)));
+spa.onclick = () => { history.pushState({}, '', '/shop/#cart'); };
+setInterval(async () => { cart.value = await (await fetch('/shop/cart/count')).text(); }, 5000);
+</script>'''.encode('utf-8')
+
+
+class Shop(BaseHTTPRequestHandler):
+    def handle_request(self):
+        self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        path = urlsplit(self.path).path
+        if path in ('/shop/delay/2', '/shop/delay/8'):
+            time.sleep(int(path.rsplit('/', 1)[-1]))
+        if path == '/shop/' and not SSO:
+            mime, body = 'text/html; charset=utf-8', HOME
+        elif path.startswith('/shop/image/') or path.endswith('.png'):
+            mime, body = 'image/png', PIXEL
+        elif SSO:
+            mime, body = 'text/html; charset=utf-8', b'<h1>Mock SSO</h1>'
+        else:
+            mime, body = 'application/json', b'{"ok":true}'
+        self.send_response(200)
+        self.send_header('Content-Type', mime)
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = handle_request
+
+
+if __name__ == '__main__':
+    ThreadingHTTPServer(('0.0.0.0', 8091 if SSO else 8090), Shop).serve_forever()

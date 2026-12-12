@@ -3,6 +3,8 @@ package targetpruner.store;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.sqlite.JDBC;
+import targetpruner.core.Analysis;
+import targetpruner.core.Rules;
 import targetpruner.model.Capture;
 
 import java.nio.file.Files;
@@ -15,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -28,6 +31,84 @@ class CaseStoreTest {
 
     @TempDir
     Path directory;
+
+    @Test
+    void persistsSelectionsSettingsAndStableGroupNumbersAcrossReopen() throws Exception {
+        Path path = directory.resolve("analysis.tpcase");
+        var first = get("/orders/42");
+        var second = get("/orders/53");
+        var image = get("/image/73");
+        var report = get("/report.png?id=42");
+        var edited = get("/image/99");
+        var key = new Rules.OverrideKey(Rules.Kind.SEGMENT, "example.test", "[[\"\"],[\"orders\"]]");
+        var defaults = Rules.defaults();
+        var custom = new Rules("custom", defaults.ignoredNames(), defaults.ignoredPrefixes(), defaults.staticExtensions(),
+                defaults.staticMimeTypes(), defaults.freeInputNames(), defaults.jsonActionKeys());
+        try (var store = CaseStore.create(path, "analysis", CLOCK.millis())) {
+            store.write(List.of(first, second, image, report, edited), 6);
+            try (var db = connect(path); var sql = db.createStatement()) {
+                sql.executeUpdate("UPDATE exchange SET manualRank=500 WHERE captureNo=2");
+                sql.executeUpdate("UPDATE exchange SET note='edited', editedFields='[\"selected\",\"note\"]' WHERE captureNo=5");
+            }
+            store.write(List.of(new Capture.Response(image.id(), 7, 200, "IMAGE_PNG", new byte[0]),
+                    new Capture.Response(report.id(), 7, 200, "IMAGE_PNG", new byte[0]),
+                    new Capture.Response(edited.id(), 7, 200, "IMAGE_PNG", new byte[0])), 8);
+            assertEquals(List.of(second.id(), report.id(), edited.id()), store.representatives(false).stream().map(row -> row.id()).toList());
+            store.saveAnalysis(new Analysis(custom, Map.of(key, Rules.Decision.LITERAL)), false, false);
+            assertEquals(List.of(second.id(), first.id(), report.id(), edited.id()),
+                    store.representatives(false).stream().map(row -> row.id()).toList());
+        }
+        try (var store = CaseStore.open(path)) {
+            assertEquals(custom, store.analysis().rules());
+            assertEquals(Map.of(key, Rules.Decision.LITERAL), store.analysis().overrides());
+            store.saveAnalysis(new Analysis(custom, Map.of()), true, false);
+            try (var db = connect(path); var sql = db.createStatement(); var rows = sql.executeQuery("""
+                    SELECT selected, note, groupNo FROM exchange JOIN dup_group USING (dupKey) ORDER BY captureNo
+                    """)) {
+                assertTrue(rows.next());
+                assertEquals(1, rows.getInt("groupNo"));
+                assertEquals("custom", rows.getString("note"));
+                assertTrue(rows.next());
+                assertEquals(1, rows.getInt("groupNo"));
+                assertTrue(rows.next());
+                assertFalse(rows.getBoolean("selected"));
+                assertEquals("", rows.getString("note"));
+                assertTrue(rows.next());
+                assertTrue(rows.getBoolean("selected"));
+                assertTrue(rows.next());
+                assertTrue(rows.getBoolean("selected"));
+                assertEquals("edited", rows.getString("note"));
+            }
+        }
+    }
+
+    @Test
+    void migratesV1WithBackupAndConservesManualEdits() throws Exception {
+        Path path = directory.resolve("m2.tpcase");
+        var request = get("/orders/42");
+        try (var store = CaseStore.create(path, "M2", 5)) {
+            store.write(List.of(request, get("/orders/43")), 6);
+        }
+        try (var db = connect(path); var sql = db.createStatement()) {
+            sql.execute("DROP TABLE dup_group");
+            sql.execute("DROP TABLE override");
+            sql.execute("ALTER TABLE exchange DROP COLUMN selectedByPath");
+            sql.execute("UPDATE exchange SET selected=0, dupKey='', note=''");
+            sql.execute("UPDATE exchange SET note='manual', editedFields='[\"selected\",\"note\"]' WHERE captureNo=2");
+            sql.execute("UPDATE meta SET schemaVersion=1");
+            sql.execute("PRAGMA user_version=1");
+        }
+        try (var store = CaseStore.open(path)) {
+            assertEquals(2, store.info().schemaVersion());
+            assertEquals(2, store.count());
+            assertEquals(List.of(request.id()), store.representatives(false).stream().map(row -> row.id()).toList());
+        }
+        try (var db = connect(path.resolveSibling("m2.tpcase.bak-v1")); var sql = db.createStatement();
+             var rows = sql.executeQuery("SELECT schemaVersion FROM meta")) {
+            assertTrue(rows.next());
+            assertEquals(1, rows.getInt(1));
+        }
+    }
 
     @Test
     void preservesTheRawBytesAndIdentityAndContinuesNumbering() throws Exception {
@@ -115,7 +196,7 @@ class CaseStoreTest {
             assertEquals(0, backup.count());
         }
         try (var db = connect(path); var sql = db.createStatement()) {
-            sql.execute("PRAGMA user_version=2");
+            sql.execute("PRAGMA user_version=3");
         }
         assertTrue(assertThrows(SQLException.class, () -> CaseStore.open(path)).getMessage().contains("新しい版"));
     }
@@ -225,6 +306,11 @@ class CaseStoreTest {
     private static Capture.Request request(boolean inScope) {
         return new Capture.Request(5, inScope, "example.test", 8443, true,
                 "GET", "https://example.test:8443/", new byte[]{0, 1, -1, 13, 10});
+    }
+
+    private static Capture.Request get(String target) {
+        return new Capture.Request(5, true, "example.test", 80, false, "GET", "http://example.test" + target,
+                ("GET " + target + " HTTP/1.1\r\nHost: example.test\r\n\r\n").getBytes(StandardCharsets.UTF_8));
     }
 
     private static Connection connect(Path path) throws SQLException {

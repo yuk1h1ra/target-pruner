@@ -1,0 +1,48 @@
+Capture Burp JVM PID: 1129
+Reopened Burp JVM PID: 1615
+01 capture=01 selected=1 group=1 expected=order mime=JSON
+02 capture=02 selected=1 group=1 expected=order mime=JSON
+03 capture=03 selected=1 group=2 expected=order-trailing-slash mime=JSON
+04 capture=04 selected=1 group=3 expected=search mime=JSON
+05 capture=05 selected=1 group=3 expected=search mime=JSON
+06 capture=06 selected=0 group=4 expected=home mime=HTML
+07 capture=07 selected=1 group=5 expected=report mime=IMAGE_PNG
+08 capture=08 selected=0 group=6 expected=logo mime=IMAGE_PNG
+09 capture=09 selected=0 group=7 expected=image mime=IMAGE_PNG
+10 capture=10 selected=0 group=8 expected=outside mime=None
+11 capture=11 selected=0 group=9 expected=options mime=JSON
+12 capture=12 selected=1 group=10 expected=put mime=JSON
+13 capture=13 selected=1 group=11 expected=patch mime=JSON
+14 capture=14 selected=1 group=12 expected=delete mime=JSON
+15 capture=15 selected=1 group=13 expected=form-add mime=JSON
+16 capture=16 selected=1 group=13 expected=form-add mime=JSON
+17 capture=17 selected=1 group=14 expected=form-remove mime=JSON
+18 capture=18 selected=1 group=15 expected=json-add mime=JSON
+19 capture=19 selected=1 group=15 expected=json-add mime=JSON
+20 capture=20 selected=1 group=16 expected=json-remove mime=JSON
+21 capture=21 selected=1 group=17 expected=graphql-cart mime=JSON
+22 capture=22 selected=1 group=17 expected=graphql-cart mime=JSON
+23 capture=23 selected=1 group=18 expected=graphql-anonymous mime=JSON
+24 capture=24 selected=1 group=19 expected=graphql-batch mime=JSON
+25 capture=25 selected=1 group=19 expected=graphql-batch mime=JSON
+26 capture=26 selected=1 group=20 expected=graphql-get-cart mime=JSON
+27 capture=27 selected=1 group=20 expected=graphql-get-cart mime=JSON
+28 capture=28 selected=1 group=21 expected=multipart mime=JSON
+29 capture=29 selected=1 group=21 expected=multipart mime=JSON
+30 capture=30 selected=1 group=22 expected=xml-a mime=JSON
+31 capture=31 selected=1 group=22 expected=xml-a mime=JSON
+32 capture=32 selected=1 group=23 expected=xml-b mime=JSON
+33 capture=33 selected=1 group=24 expected=product mime=JSON
+34 capture=34 selected=1 group=25 expected=delay mime=JSON
+35 capture=35 selected=1 group=25 expected=delay mime=JSON
+36 capture=36 selected=0 group=26 expected=poll mime=JSON
+37 capture=37 selected=0 group=26 expected=poll mime=JSON
+38 capture=38 selected=0 group=27 expected=sso mime=None
+Captured: 38/38, missing: []
+Selection false positives (0): []
+Selection misses (0): []
+False merges (0): []
+Missed duplicate pairs (0): []
+Other mismatches: []
+Deduplication review: not applicable; attribution pending: 38/38
+Restart comparison: all 38 rows and group numbers match byte-for-byte

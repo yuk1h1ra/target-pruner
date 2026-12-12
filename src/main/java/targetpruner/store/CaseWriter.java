@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
+import targetpruner.core.Analysis;
 import targetpruner.model.Capture;
 
 import java.io.IOException;
@@ -16,7 +17,10 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -37,12 +41,14 @@ public final class CaseWriter implements AutoCloseable {
             .create();
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(task ->
             new Thread(task, "tp-writer"));
-    private final ArrayDeque<Capture> pending = new ArrayDeque<>();
+    private final ExecutorService core = Executors.newSingleThreadExecutor(task -> new Thread(task, "tp-core"));
+    private final ArrayDeque<PendingCapture> pending = new ArrayDeque<>();
     private final Clock clock;
     private final Consumer<Status> status;
     private final Consumer<Exception> errors;
     private volatile Object session;
     private CaseStore store;
+    private Analysis analysis;
     private String caseId;
     private String name;
     private long saved;
@@ -61,12 +67,41 @@ public final class CaseWriter implements AutoCloseable {
         return session;
     }
 
+    public void readAnalysis(Object caseSession, Consumer<Analysis> result) {
+        submit(() -> {
+            if (store == null || caseSession != session) return;
+            try {
+                result.accept(analysis);
+            } catch (RuntimeException failure) {
+                fail(failure);
+                publish();
+            }
+        });
+    }
+
+    public void saveAnalysis(Object caseSession, Analysis analysis, boolean reselect, boolean rebuildKeys) {
+        submit(() -> {
+            if (store == null || caseSession != session || !flush(true)) return;
+            try {
+                store.saveAnalysis(analysis, reselect, rebuildKeys);
+                this.analysis = analysis;
+                error = null;
+            } catch (SQLException | RuntimeException failure) {
+                fail(failure);
+            }
+            publish();
+        });
+    }
+
     public void accept(Object caseSession, Capture capture) {
         submit(() -> {
             if (caseSession != session || store == null) {
                 return;
             }
-            pending.add(capture);
+            Analysis current = analysis;
+            var decision = capture instanceof Capture.Request request
+                    ? CompletableFuture.supplyAsync(() -> current.classify(request), core) : null;
+            pending.add(new PendingCapture(capture, decision));
             if (pending.size() >= BATCH_SIZE) {
                 flush(false);
             } else if (error != null) {
@@ -113,8 +148,10 @@ public final class CaseWriter implements AutoCloseable {
     private void attach(CaseStore candidate, Object caseSession) throws SQLException {
         var info = candidate.info();
         long candidateCount = candidate.count();
+        Analysis candidateAnalysis = candidate.analysis();
         closeStore(store);
         store = candidate;
+        analysis = candidateAnalysis;
         caseId = info.caseId();
         name = info.caseName();
         saved = candidateCount;
@@ -133,7 +170,7 @@ public final class CaseWriter implements AutoCloseable {
                 store.copyTo(destination);
                 candidate = CaseStore.open(destination);
                 if (!pending.isEmpty()) {
-                    candidate.write(List.copyOf(pending), clock.millis());
+                    commit(candidate, List.copyOf(pending));
                 }
                 attach(candidate, session);
                 candidate = null;
@@ -176,6 +213,7 @@ public final class CaseWriter implements AutoCloseable {
         session = null;
         closeStore(store);
         store = null;
+        analysis = null;
         caseId = null;
         name = null;
         saved = 0;
@@ -191,8 +229,8 @@ public final class CaseWriter implements AutoCloseable {
         }
         try {
             do {
-                List<Capture> batch = pending.stream().limit(BATCH_SIZE).toList();
-                store.write(batch, clock.millis());
+                List<PendingCapture> batch = pending.stream().limit(BATCH_SIZE).toList();
+                commit(store, batch);
                 batch.forEach(change -> pending.removeFirst());
             } while (!pending.isEmpty());
             saved = store.count();
@@ -207,6 +245,17 @@ public final class CaseWriter implements AutoCloseable {
             return false;
         }
     }
+
+    private void commit(CaseStore destination, List<PendingCapture> batch) throws SQLException {
+        var decisions = new HashMap<String, Analysis.RequestDecision>();
+        for (var change : batch) {
+            if (change.decision() != null) decisions.put(change.capture().id(), change.decision().join());
+        }
+        destination.write(batch.stream().map(PendingCapture::capture).toList(), clock.millis(),
+                request -> decisions.get(request.id()));
+    }
+
+    private record PendingCapture(Capture capture, CompletableFuture<Analysis.RequestDecision> decision) {}
 
     private void fail(Exception failure) {
         error = failure.getMessage();
@@ -262,6 +311,7 @@ public final class CaseWriter implements AutoCloseable {
                 }
             }
         } finally {
+            core.shutdown();
             if (interrupted) {
                 Thread.currentThread().interrupt();
             }
@@ -291,7 +341,8 @@ public final class CaseWriter implements AutoCloseable {
         Path recovery = temporary.resolveSibling(name.substring(0, name.length() - 5) + ".json");
         try {
             try (var output = Files.newBufferedWriter(temporary, StandardOpenOption.WRITE)) {
-                JSON.toJson(new Recovery(caseId, pending.stream().map(RecoveryChange::from).toList()), output);
+                JSON.toJson(new Recovery(caseId, pending.stream().map(PendingCapture::capture)
+                        .map(RecoveryChange::from).toList()), output);
             } catch (com.google.gson.JsonIOException failure) {
                 throw new IOException("未保存の通信を書き出せません", failure);
             }
