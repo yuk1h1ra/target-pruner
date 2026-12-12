@@ -16,12 +16,21 @@ final class PathSegments {
 
     // The tagged representation distinguishes a literal "{id}" from an ID.
     static List<List<String>> normalize(RequestData request, Map<Rules.OverrideKey, Rules.Decision> overrides) {
+        return normalize(request, overrides, null);
+    }
+
+    static List<List<String>> normalize(RequestData request, Map<Rules.OverrideKey, Rules.Decision> overrides,
+                                        List<Analysis.Field> fields) {
         List<List<String>> segments = new ArrayList<>();
         for (String segment : request.path()) {
-            var decision = overrides.isEmpty() ? null
-                    : overrides.get(new Rules.OverrideKey(Rules.Kind.SEGMENT, request.host(), JSON.toJson(segments)));
+            var key = new Rules.OverrideKey(Rules.Kind.SEGMENT, request.host(), JSON.toJson(segments));
+            var decision = overrides.get(key);
             boolean id = !segment.isEmpty() && (decision == Rules.Decision.ID
                     || decision == null && ID.matcher(segment).matches());
+            if (fields != null && !segments.isEmpty()) {
+                fields.add(new Analysis.Field("パスの " + segments.size() + " 段目", segment,
+                        id ? "ID" : "固定", key, decision != null));
+            }
             segments.add(id ? List.of() : List.of(segment));
         }
         return segments;

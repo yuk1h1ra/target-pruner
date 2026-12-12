@@ -121,4 +121,26 @@ final class CaseAnalysis {
         }
         return OutputSelector.representatives(rows, includeBrowserOnly);
     }
+
+    static void recalculateDuplicate(Connection db, Analysis analysis, String id) throws SQLException {
+        try (var sql = db.prepareStatement("""
+                SELECT requestedAt, inScope, host, port, secure, method, url, request, dupExcluded
+                FROM exchange WHERE id=? AND request IS NOT NULL
+                """)) {
+            sql.setString(1, id);
+            try (var row = sql.executeQuery()) {
+                if (!row.next()) return;
+                var request = RequestData.from(new Capture.Request(id, row.getLong("requestedAt"),
+                        row.getBoolean("inScope"), row.getString("host"), row.getInt("port"), row.getBoolean("secure"),
+                        row.getString("method"), row.getString("url"), row.getBytes("request")));
+                String key = analysis.duplicateKey(request, row.getBoolean("dupExcluded") ? id : null);
+                registerGroup(db, key);
+                try (var update = db.prepareStatement("UPDATE exchange SET dupKey=? WHERE id=?")) {
+                    update.setString(1, key);
+                    update.setString(2, id);
+                    update.executeUpdate();
+                }
+            }
+        }
+    }
 }

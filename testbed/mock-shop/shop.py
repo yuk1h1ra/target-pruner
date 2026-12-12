@@ -32,6 +32,8 @@ class Shop(BaseHTTPRequestHandler):
             time.sleep(int(path.rsplit('/', 1)[-1]))
         if path == '/shop/' and not SSO:
             mime, body = 'text/html; charset=utf-8', HOME
+        elif path == '/shop/download' and not SSO:
+            mime, body = 'application/octet-stream', bytes(range(256)) * 12288
         elif path.startswith('/shop/image/') or path.endswith('.png'):
             mime, body = 'image/png', PIXEL
         elif SSO:

@@ -1,7 +1,6 @@
 package targetpruner.core;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public final class InitialSelector {
@@ -17,9 +16,7 @@ public final class InitialSelector {
         if (INCLUDE.contains(request.method()) || request.query().stream().anyMatch(p -> !rules.ignored(p.name()))) {
             return new Selection(true, "", false);
         }
-        String segment = request.lastSegment();
-        int dot = segment.lastIndexOf('.');
-        if (rules.staticMime(mime) || dot >= 0 && rules.staticExtensions().contains(segment.substring(dot + 1).toLowerCase(Locale.ROOT))) {
+        if (rules.staticMime(mime) || rules.staticPath(request.lastSegment())) {
             return new Selection(false, "", false);
         }
         return path.stream().anyMatch(List::isEmpty) ? new Selection(true, rules.pathIdNote(), true)

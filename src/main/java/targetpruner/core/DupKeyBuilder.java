@@ -27,6 +27,7 @@ final class DupKeyBuilder {
     private final RequestData request;
     private final Rules rules;
     private final Map<Rules.OverrideKey, Rules.Decision> overrides;
+    private List<Analysis.Field> inspection;
 
     DupKeyBuilder(RequestData request, Rules rules, Map<Rules.OverrideKey, Rules.Decision> overrides) {
         this.request = request;
@@ -50,6 +51,23 @@ final class DupKeyBuilder {
                 request.host(), request.port(), path, query, body));
         if (excludedId != null) components.add(excludedId);
         return JSON.toJson(components);
+    }
+
+    void inspect(List<Analysis.Field> fields) {
+        inspection = fields;
+        boolean graphql = request.method().equals("GET")
+                && GraphQl.operation(queryValue("query"), queryValue("operationName"), endpoint()) != null;
+        parameters(graphql ? request.query().stream()
+                .filter(parameter -> !Set.of("query", "operationName", "variables", "extensions").contains(parameter.name()))
+                .toList() : request.query());
+        if (graphql) fields.add(new Analysis.Field("GraphQL", GraphQl.operation(queryValue("query"),
+                queryValue("operationName"), endpoint()), "動作", null, false));
+        var bodyKey = body();
+        if (!bodyKey.isEmpty() && "G".equals(bodyKey.get(0))) {
+            fields.add(new Analysis.Field("GraphQL", bodyKey.get(1).toString(), "動作", null, false));
+        } else if (!bodyKey.isEmpty() && "B".equals(bodyKey.get(0))) {
+            fields.add(new Analysis.Field("本文", "", "解析できません", null, false));
+        }
     }
 
     private String queryValue(String name) {
@@ -94,9 +112,15 @@ final class DupKeyBuilder {
         Map<String, Values> values = new TreeMap<>();
         for (var parameter : parameters) {
             String name = parameter.name();
-            if (rules.ignored(name)) continue;
+            if (rules.ignored(name)) {
+                if (inspection != null) inspection.add(new Analysis.Field(name, parameter.value(), "業務外", null, false));
+                continue;
+            }
             var entry = values.computeIfAbsent(name, key -> new Values());
-            if (parameter.file()) entry.file = true;
+            if (parameter.file()) {
+                entry.file = true;
+                if (inspection != null) inspection.add(new Analysis.Field(name, parameter.value(), "ファイル", null, false));
+            }
             else recordAction(entry, name, parameter.value(), !rules.freeInputNames().contains(name));
         }
         return values;
@@ -117,14 +141,20 @@ final class DupKeyBuilder {
         } else {
             var values = leaves.computeIfAbsent(path, key -> new Values());
             if (element.isJsonPrimitive()) recordAction(values, path, element.getAsString(), rules.jsonActionKeys().contains(name));
+            else if (inspection != null) inspection.add(new Analysis.Field(path, element.toString(), "値", null, false));
         }
         return true;
     }
 
     private void recordAction(Values values, String scopeKey, String value, boolean automatic) {
-        var decision = rules.override(overrides, Rules.Kind.PARAM, request.host(), scopeKey);
-        if (decision == Rules.Decision.ACTION || decision == null && automatic && ACTION.matcher(value).matches()) {
+        var key = new Rules.OverrideKey(Rules.Kind.PARAM, request.host(), scopeKey);
+        var decision = overrides.get(key);
+        boolean action = decision == Rules.Decision.ACTION || decision == null && automatic && ACTION.matcher(value).matches();
+        if (action) {
             values.actions.add(value);
+        }
+        if (inspection != null) {
+            inspection.add(new Analysis.Field(scopeKey, value, action ? "動作" : "値", key, decision != null));
         }
     }
 

@@ -1,0 +1,26 @@
+    PID                  STARTED
+   2337 Sat Dec 12 19:13:09 2026
+#5 rank=250 selected=1 reviewCleared=0 request=[150, '00986b0f1814527ce567bab5b23368314f612b93c831481cbecddfbc00562a9e'] response=[3145911, '3329011b53441611340621766bfe6e9c2e802015f24deb2dfee014a69666ea29']
+#2 rank=500 selected=1 reviewCleared=1 request=[146, '35a860538d812a049cbc5631eba0e263a972983e61406738b510d55d3c67bfac'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#1 rank=1000 selected=0 reviewCleared=1 request=[146, 'a451325a1ecb8f36d7c3338458064cbda8a92339935b97e9d046397a516acbba'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#3 rank=3000 selected=1 reviewCleared=0 request=[152, '4a67871e4a918bc1058c276a6ef87daa2e78e5687524a898d504c84d70bbbf8e'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#4 rank=4000 selected=1 reviewCleared=0 request=[155, 'fa69a3a8a6944a46e44a2e09dc53b64490f327b07e3fd8169b12be38c89eb53c'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#6 rank=6000 selected=0 reviewCleared=0 request=[139, '5578bb01a04a21d1ccf6711661beaef567c46629def8f9b340a1269bebbfa858'] response=None
+#7 rank=7000 selected=0 reviewCleared=0 request=[147, '4e6d603c1bcf0b9906ca031e940f1394e7d05f9d8017858da874e30a907d21ee'] response=[231, 'c77d7e80d8340b8c30cc1384bde7e6b51aca47bb651a964caddb1808f529d8a4']
+Overrides: [['PARAM', 'shop.mock', 'action', 'LITERAL'], ['SEGMENT', 'shop.mock', '[[""],["shop"],["orders"]]', 'LITERAL']]
+Display sort: [{'index': 0, 'order': 'ASCENDING'}]
+TOP URL: http://shop.mock:8090/shop/
+PASS: pre-restart persisted edits match the test scenario
+    PID                  STARTED
+   3474 Sat Dec 12 19:14:50 2026
+#5 rank=250 selected=1 reviewCleared=0 request=[150, '00986b0f1814527ce567bab5b23368314f612b93c831481cbecddfbc00562a9e'] response=[3145911, '3329011b53441611340621766bfe6e9c2e802015f24deb2dfee014a69666ea29']
+#2 rank=500 selected=1 reviewCleared=1 request=[146, '35a860538d812a049cbc5631eba0e263a972983e61406738b510d55d3c67bfac'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#1 rank=1000 selected=0 reviewCleared=1 request=[146, 'a451325a1ecb8f36d7c3338458064cbda8a92339935b97e9d046397a516acbba'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#3 rank=3000 selected=1 reviewCleared=0 request=[152, '4a67871e4a918bc1058c276a6ef87daa2e78e5687524a898d504c84d70bbbf8e'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#4 rank=4000 selected=1 reviewCleared=0 request=[155, 'fa69a3a8a6944a46e44a2e09dc53b64490f327b07e3fd8169b12be38c89eb53c'] response=[181, '0b96dd0c387babc1571069122172a34c3d38d86891b73bb9b9484df5f162260f']
+#6 rank=6000 selected=0 reviewCleared=0 request=[139, '5578bb01a04a21d1ccf6711661beaef567c46629def8f9b340a1269bebbfa858'] response=None
+#7 rank=7000 selected=0 reviewCleared=0 request=[147, '4e6d603c1bcf0b9906ca031e940f1394e7d05f9d8017858da874e30a907d21ee'] response=[231, 'c77d7e80d8340b8c30cc1384bde7e6b51aca47bb651a964caddb1808f529d8a4']
+Overrides: [['PARAM', 'shop.mock', 'action', 'LITERAL'], ['SEGMENT', 'shop.mock', '[[""],["shop"],["orders"]]', 'LITERAL']]
+Display sort: [{'index': 0, 'order': 'ASCENDING'}]
+TOP URL: http://shop.mock:8090/shop/
+PASS: GUI edits, stable numbers, display and raw message digests match the pre-restart snapshot

@@ -156,15 +156,49 @@ public final class CaseStore implements AutoCloseable {
     }
 
     public void saveAnalysis(Analysis analysis, boolean reselect, boolean rebuildKeys) throws SQLException {
+        saveRules(analysis, null, reselect, rebuildKeys);
+    }
+
+    void saveRules(Analysis analysis, String topUrl, boolean reselect, boolean rebuildKeys) throws SQLException {
         transaction(db, () -> {
             boolean overridesChanged = !analysis().overrides().equals(analysis.overrides());
             CaseAnalysis.save(db, analysis);
             CaseAnalysis.recalculate(db, analysis, reselect, rebuildKeys || overridesChanged, false);
+            if (topUrl != null) CaseRows.setting(db, "path.topUrl", topUrl);
         });
     }
 
     public List<OutputSelector.Row> representatives(boolean includeBrowserOnly) throws SQLException {
         return CaseAnalysis.representatives(db, includeBrowserOnly);
+    }
+
+    CaseRows.Snapshot snapshot(Analysis analysis) throws SQLException {
+        return CaseRows.snapshot(db, analysis);
+    }
+
+    CaseRows.Detail detail(String id, Analysis analysis) throws SQLException {
+        return CaseRows.detail(db, id, analysis);
+    }
+
+    void edit(String id, CaseRows.Edit field, Object value, Analysis analysis) throws SQLException {
+        transaction(db, () -> {
+            CaseRows.edit(db, id, field, value);
+            if (field == CaseRows.Edit.EXCLUDED) {
+                CaseAnalysis.recalculateDuplicate(db, analysis, id);
+            }
+        });
+    }
+
+    void delete(String id) throws SQLException {
+        CaseRows.delete(db, id);
+    }
+
+    void move(java.util.Set<String> ids, String before, String groupMember) throws SQLException {
+        transaction(db, () -> CaseRows.move(db, ids, before, groupMember));
+    }
+
+    void setting(String key, String value) throws SQLException {
+        CaseRows.setting(db, key, value);
     }
 
     private static Connection connect(Path path) throws SQLException {
