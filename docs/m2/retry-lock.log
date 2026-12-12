@@ -1,0 +1,2 @@
+BEGIN IMMEDIATE: write lock acquired
+ROLLBACK: write lock released
