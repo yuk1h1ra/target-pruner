@@ -1,5 +1,8 @@
 package targetpruner.store;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+
 import targetpruner.core.Analysis;
 import targetpruner.core.RouteTree;
 import targetpruner.model.Capture;
@@ -8,12 +11,18 @@ import targetpruner.model.ExchangeRow;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class CaseRows {
     private CaseRows() {}
 
-    public record Snapshot(List<ExchangeRow> rows, String display, String treeDisplay, String topUrl, Analysis analysis) {}
+    private static final String OPERATION_ORDER = "route.operationOrder";
+    private static final com.google.gson.Gson ORDER_JSON = new GsonBuilder().enableComplexMapKeySerialization().create();
+    private static final java.lang.reflect.Type ORDER_TYPE = new TypeToken<Map<List<String>, List<String>>>() {}.getType();
+    public record Snapshot(List<ExchangeRow> rows, String display, String treeDisplay, String topUrl, Analysis analysis,
+                           Map<List<String>, List<String>> siblingOrder) {}
 
     public record Detail(Capture.Request request, byte[] response, List<Analysis.Field> fields) {}
 
@@ -69,7 +78,8 @@ public final class CaseRows {
                                 || analysis.rules().staticPath(segment), row.getBoolean("preferred")));
             }
         }
-        return new Snapshot(List.copyOf(rows), setting(db, "ui.display"), setting(db, "ui.tree"), setting(db, "path.topUrl"), analysis);
+        return new Snapshot(List.copyOf(rows), setting(db, "ui.display"), setting(db, "ui.tree"), setting(db, "path.topUrl"),
+                analysis, siblingOrder(db));
     }
 
     static Detail detail(Connection db, String id, Analysis analysis) throws SQLException {
@@ -143,6 +153,44 @@ public final class CaseRows {
             }
         }
         move(db, order, id, before);
+    }
+
+    static Map<List<String>, List<String>> siblingOrder(Connection db) throws SQLException {
+        String value = setting(db, OPERATION_ORDER);
+        if (value.isEmpty()) return Map.of();
+        Map<List<String>, List<String>> order = ORDER_JSON.fromJson(value, ORDER_TYPE);
+        return Map.copyOf(order);
+    }
+
+    static void reorderOperation(Connection db, List<String> source, List<String> target, boolean after) throws SQLException {
+        if (source.isEmpty() || source.size() != target.size() || source.equals(target)) return;
+        var parent = source.subList(0, source.size() - 1);
+        if (!parent.equals(target.subList(0, target.size() - 1))) return;
+        var order = new HashMap<>(siblingOrder(db));
+        // Capture order defines the default for each branch even when the branch has no direct exchanges.
+        var names = new java.util.LinkedHashSet<String>();
+        try (var sql = db.createStatement(); var rows = sql.executeQuery("""
+                SELECT transitionOverride FROM exchange WHERE transitionOverride IS NOT NULL ORDER BY captureNo
+                """)) {
+            while (rows.next()) {
+                var path = RouteTree.path(rows.getString(1));
+                if (path.size() > parent.size() && path.subList(0, parent.size()).equals(parent)) {
+                    names.add(path.get(parent.size()));
+                }
+            }
+        }
+        String name = source.get(parent.size());
+        String anchor = target.get(parent.size());
+        if (!names.contains(name) || !names.contains(anchor)) return;
+        var siblings = new ArrayList<String>();
+        for (String saved : order.getOrDefault(parent, List.of())) {
+            if (names.remove(saved)) siblings.add(saved);
+        }
+        siblings.addAll(names);
+        siblings.remove(name);
+        siblings.add(siblings.indexOf(anchor) + (after ? 1 : 0), name);
+        order.put(List.copyOf(parent), siblings);
+        setting(db, OPERATION_ORDER, ORDER_JSON.toJson(order, ORDER_TYPE));
     }
 
     static void attach(Connection db, String id, List<String> path) throws SQLException {

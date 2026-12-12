@@ -29,9 +29,9 @@ final class ExchangeTableModel extends AbstractTableModel {
         this.writer = writer;
     }
 
-    void replace(Object caseSession, List<ExchangeRow> updated) {
+    void replace(Object caseSession, List<ExchangeRow> updated, java.util.Map<List<String>, List<String>> siblingOrder) {
         session = caseSession;
-        rows = RouteTree.build(updated).ordered();
+        rows = RouteTree.build(updated, siblingOrder).ordered();
         duplicates = new DuplicateDisplay(rows);
         fireTableDataChanged();
     }

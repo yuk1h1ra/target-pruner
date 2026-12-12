@@ -30,6 +30,14 @@ docker exec target-pruner-m4 python3 /work/testbed/score/m4.py \
   --case /work/target/m4/tree.tpcase --snapshot /work/target/m4/tree-snapshot.json
 ```
 
+## 兄弟操作の並べ替え
+
+- 同じ模擬ショップの案件を開いた。未指定の状態では `TOP` の下に `Orders`、`Cart` の順で表示された。`Cart` を別の親に属する `Detail` へドロップしても順序は変わらなかった。`Cart` を同じ親の `Orders` の上にドラッグすると枝全体が移動した。[操作前](m4/operation-order-before.png)・[操作後](m4/operation-order-after.png)
+- Burp を通常終了して別プロセスの一時プロジェクトで案件を再開した。`Cart`、`Orders` の順が復元され、通信の取得番号と手動経路は元の案件と一致した。[再開画面](m4/operation-order-reopened.png)・[保存内容の照合](m4/operation-order-restart.log)
+- Docker の Maven で単体テスト 21 件が成功した。既定順、別の親への移動の拒否、保存と再読込、枝を含む深さ優先の出力順、新しく現れた兄弟の末尾追加を確認した。[Maven ログ](m4/operation-order-maven.log)
+
+再現するには、上の手順で作った案件の経路ツリーをすべて開き、`Cart` の操作行を `Orders` の操作行の上端にドラッグする。Burp を終了し、「前回の案件を開く」から順序を確認する。
+
 ## オーナーへの確認事項
 
-- M4 の手動経路で兄弟操作が複数ある場合、それぞれの枝に属する最小の取得番号の順に並べる運用でよいですか？
+- 手動順を保存した親に新しい兄弟操作が加わった場合、並べ替え済みの操作の後ろに追加する方針でよいですか？

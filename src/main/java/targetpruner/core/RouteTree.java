@@ -46,15 +46,20 @@ public final class RouteTree {
         private final String label;
         private final List<T> exchanges = new ArrayList<>();
         private final Map<String, Operation<T>> children = new LinkedHashMap<>();
+        private List<Operation<T>> orderedChildren;
 
         private Operation(String label) { this.label = label; }
 
         public String label() { return label; }
         public List<T> exchanges() { return List.copyOf(exchanges); }
-        public List<Operation<T>> children() { return List.copyOf(children.values()); }
+        public List<Operation<T>> children() { return orderedChildren; }
     }
 
     public static <T extends Exchange> Tree<T> build(List<T> exchanges) {
+        return build(exchanges, Map.of());
+    }
+
+    public static <T extends Exchange> Tree<T> build(List<T> exchanges, Map<List<String>, List<String>> siblingOrder) {
         var root = new Operation<T>("");
         List<T> unresolved = new ArrayList<>();
         exchanges.stream().sorted(Comparator.comparingLong(Exchange::captureNo)).forEach(exchange -> {
@@ -69,11 +74,26 @@ public final class RouteTree {
         });
         var rank = Comparator.comparingLong(Exchange::rank).thenComparingLong(Exchange::captureNo);
         unresolved.sort(rank);
-        Deque<Operation<T>> pending = new ArrayDeque<>(root.children.values());
+        record Branch<T extends Exchange>(Operation<T> operation, List<String> path) {}
+        Deque<Branch<T>> pending = new ArrayDeque<>();
+        pending.push(new Branch<>(root, List.of()));
         while (!pending.isEmpty()) {
-            var operation = pending.pop();
+            var branch = pending.pop();
+            var operation = branch.operation();
             operation.exchanges.sort(rank);
-            pending.addAll(operation.children.values());
+            var children = new LinkedHashMap<>(operation.children);
+            List<Operation<T>> ordered = new ArrayList<>();
+            for (String name : siblingOrder.getOrDefault(branch.path(), List.of())) {
+                var child = children.remove(name);
+                if (child != null) ordered.add(child);
+            }
+            ordered.addAll(children.values());
+            operation.orderedChildren = List.copyOf(ordered);
+            for (var child : ordered) {
+                List<String> path = new ArrayList<>(branch.path());
+                path.add(child.label());
+                pending.push(new Branch<>(child, path));
+            }
         }
         return new Tree<>(root.children(), List.copyOf(unresolved));
     }

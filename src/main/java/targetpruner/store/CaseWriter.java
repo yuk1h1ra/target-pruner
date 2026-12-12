@@ -109,6 +109,10 @@ public final class CaseWriter implements AutoCloseable {
         withCase(caseSession, () -> store.reorderRow(id, anchor, after), true);
     }
 
+    public void reorderOperation(Object caseSession, List<String> source, List<String> target, boolean after) {
+        withCase(caseSession, () -> store.reorderOperation(source, target, after), true);
+    }
+
     public void preferRow(Object caseSession, String id, boolean preferred) {
         withCase(caseSession, () -> store.preferRow(id, preferred), true);
     }

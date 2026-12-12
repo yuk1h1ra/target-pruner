@@ -18,6 +18,34 @@ class CaseRowsTest {
     @TempDir Path directory;
 
     @Test
+    void persistsSiblingOrderAndUsesItForDepthFirstOutput() throws Exception {
+        Path path = directory.resolve("operation-order.tpcase");
+        try (var store = CaseStore.create(path, "operations", 1)) {
+            store.write(List.of(request("orders", "41", "add"), request("cart", "42", "remove"),
+                    request("detail", "43", "show")), 1);
+            var analysis = store.analysis();
+            store.edit("orders", CaseRows.Edit.TRANSITION, "TOP > Orders", analysis);
+            store.edit("cart", CaseRows.Edit.TRANSITION, "TOP > Cart", analysis);
+            store.edit("detail", CaseRows.Edit.TRANSITION, "TOP > Orders > Detail", analysis);
+            assertEquals(List.of("orders", "detail", "cart"),
+                    store.representatives(false).stream().map(row -> row.id()).toList());
+            store.reorderOperation(List.of("TOP", "Orders", "Detail"), List.of("TOP", "Cart"), false);
+            assertTrue(store.snapshot(analysis).siblingOrder().isEmpty());
+            store.reorderOperation(List.of("TOP", "Cart"), List.of("TOP", "Orders"), false);
+            store.write(List.of(request("new", "44", "new")), 2);
+            store.edit("new", CaseRows.Edit.TRANSITION, "TOP > Search", analysis);
+        }
+        try (var store = CaseStore.open(path)) {
+            var snapshot = store.snapshot(store.analysis());
+            assertEquals(Map.of(List.of("TOP"), List.of("Cart", "Orders")), snapshot.siblingOrder());
+            assertEquals(List.of("cart", "orders", "detail", "new"),
+                    store.representatives(false).stream().map(row -> row.id()).toList());
+            assertEquals(List.of("orders", "cart", "detail", "new"), ids(store));
+            assertEquals("TOP > Orders > Detail", row(store, "detail").transition());
+        }
+    }
+
+    @Test
     void rowEditsOrderAndOverridesSurviveReopening() throws Exception {
         Path path = directory.resolve("m4.tpcase");
         var first = request("first", "41", "add");
