@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#e9e9e9;font-family:"Noto Sans CJK JP","Noto Sans JP",sans-serif;font-size:13px;color:#222}
+.win{width:1280px;margin:16px;background:#fff;border:1px solid #bbb;box-shadow:0 2px 8px #0002}
+.bar{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #ddd;background:#f6f6f6}
+.btn{border:1px solid #bbb;background:#fafafa;padding:3px 10px;border-radius:3px}
+.tabs{display:flex;gap:0;border-bottom:1px solid #ccc;padding:0 10px;background:#fff}
+.tab{padding:6px 14px;color:#666}
+.tab.on{color:#222;border-bottom:3px solid #e8642c;font-weight:bold}
+.chk{display:inline-flex;align-items:center;gap:3px}
+.box{display:inline-block;width:11px;height:11px;border:1px solid #888;border-radius:2px;text-align:center;line-height:10px;font-size:10px;background:#fff}
+.box.on{background:#2a6ad8;border-color:#2a6ad8;color:#fff}
+table{border-collapse:collapse;width:100%}
+th{background:#f0f0f0;font-weight:normal;color:#444;text-align:left;padding:4px 8px;border-bottom:1px solid #ccc;border-right:1px solid #e3e3e3}
+td{padding:3px 8px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+tr.op td{background:#f7f9fc;font-weight:bold}
+tr.op td.tree{color:#1a3c6e}
+tr.dup td{color:#aaa}
+tr.sel td{background:#d6e4fb}
+tr.unres td{background:#fff6e5}
+tr.op.unres td{background:#ffe9c2;color:#8a4b00}
+.m{display:inline-block;width:40px;font-family:monospace;font-weight:bold}
+.GET{color:#1a7f37}.POST{color:#b35900}.PUT{color:#6f42c1}
+.url{font-family:monospace}
+.cnt{font-weight:normal;color:#666;margin-left:8px;font-size:12px}
+.cnt.warn{color:#c0392b}
+.star{color:#e8a200}
+.note{color:#555}
+.lower{display:flex;border-top:2px solid #ccc;height:190px}
+.lower>div{padding:8px 10px;overflow:hidden}
+.req{flex:1;border-right:1px solid #ddd;font-family:monospace;font-size:12px;line-height:1.6}
+.side{flex:1}
+.side h4{margin:0 0 4px;font-size:12px;color:#555}
+.path{font-weight:bold;margin-bottom:8px}
+.status{padding:4px 10px;border-top:1px solid #ddd;background:#f6f6f6;color:#555;font-size:12px}
+.call{position:absolute;background:#c0392b;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-weight:bold;font-size:12px;box-shadow:0 1px 3px #0005}
+.legend{width:1280px;margin:0 16px 16px;background:#fff;border:1px solid #bbb;padding:12px 16px;line-height:1.8}
+.legend b.n{display:inline-block;background:#c0392b;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-size:12px;margin-right:6px}
+.drag{position:absolute;border:2px dashed #c0392b;border-radius:4px}
+</style></head><body>
+<div style="position:relative">
+<div class="win">
+  <div class="bar"><span class="btn">案件を作る</span><span class="btn">案件を開く</span><span class="btn">前回の案件を開く</span><span class="btn">案件を閉じる</span><span style="color:#555">shop診断 ｜ /work/cases/shop.tpcase</span></div>
+  <div class="tabs"><span class="tab on">経路ツリー</span><span class="tab">一覧</span><span class="tab">設定</span></div>
+  <div class="bar">
+    <span class="chk"><span class="box on">✓</span>範囲内だけ</span>
+    <span class="chk"><span class="box on">✓</span>静的ファイルを隠す</span>
+    <span class="chk"><span class="box"></span>重複を隠す</span>
+    <span class="chk"><span class="box"></span>未判断だけ</span>
+    <span style="margin-left:12px">URL・備考</span><span style="border:1px solid #bbb;width:180px;height:18px;background:#fff"></span>
+    <span class="btn" style="margin-left:auto">すべて開く</span><span class="btn">すべて閉じる</span>
+  </div>
+  <table>
+    <tr><th style="width:430px">操作・通信</th><th>選定</th><th>重複</th><th>状態</th><th>長さ</th><th>MIME</th><th style="width:300px">備考</th></tr>
+    <tr class="op"><td class="tree">▼ TOP（/shop/）<span class="cnt">選定 1 / 1</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-left:36px"><span class="m GET">GET</span><span class="url">/shop/</span></td><td><span class="box on">✓</span></td><td></td><td>200</td><td>5,120</td><td>HTML</td><td></td></tr>
+    <tr class="op"><td class="tree" style="padding-left:28px">▼ 注文履歴<span class="cnt">選定 1 / 1</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-left:56px"><span class="m GET">GET</span><span class="url">/shop/orders</span></td><td><span class="box on">✓</span></td><td></td><td>200</td><td>812</td><td>JSON</td><td></td></tr>
+    <tr class="op"><td class="tree" style="padding-left:48px">▼ 詳細<span class="cnt">選定 1 / 2</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="sel"><td style="padding-left:76px"><span class="m GET">GET</span><span class="url">/shop/orders/41</span></td><td><span class="box on">✓</span></td><td><span class="star">★</span> 7</td><td>200</td><td>181</td><td>JSON</td><td class="note">パスパラメーターではない場合、診断対象外です</td></tr>
+    <tr class="dup"><td style="padding-left:76px"><span class="m">GET</span><span class="url">/shop/orders/42</span></td><td><span class="box"></span></td><td>7</td><td>200</td><td>181</td><td>JSON</td><td>（7 番の重複）</td></tr>
+    <tr class="op"><td class="tree" style="padding-left:68px">▼ キャンセル<span class="cnt">選定 1 / 1</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-left:96px"><span class="m PUT">PUT</span><span class="url">/shop/orders/41/cancel</span></td><td><span class="box on">✓</span></td><td></td><td>200</td><td>64</td><td>JSON</td><td></td></tr>
+    <tr class="op"><td class="tree" style="padding-left:28px">▼ キーワード（Enter）<span class="cnt">選定 1 / 1</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-left:56px"><span class="m GET">GET</span><span class="url">/shop/search?q=…&amp;page=1</span></td><td><span class="box on">✓</span></td><td></td><td>200</td><td>2,048</td><td>JSON</td><td></td></tr>
+    <tr class="op"><td class="tree" style="padding-left:28px">▼ カートに入れる<span class="cnt warn">選定 1 / 2　未判断 1</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-left:56px"><span class="m POST">POST</span><span class="url">/shop/cart</span>　<span style="color:#777">action=add</span></td><td><span class="box on">✓</span></td><td>9</td><td>200</td><td>64</td><td>JSON</td><td></td></tr>
+    <tr><td style="padding-left:56px"><span class="m GET">GET</span><span class="url">/shop/cart/count</span></td><td><span class="box"></span></td><td></td><td>200</td><td>12</td><td>JSON</td><td></td></tr>
+    <tr class="op unres"><td class="tree">▼ 経路未確定<span class="cnt warn">要確認 2</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="unres"><td style="padding-left:36px"><span class="m GET">GET</span><span class="url">/shop/download?id=7</span></td><td><span class="box on">✓</span></td><td></td><td>200</td><td>3,145,911</td><td>ZIP</td><td></td></tr>
+    <tr class="unres"><td style="padding-left:36px"><span class="m POST">POST</span><span class="url">/shop/api/track</span></td><td><span class="box"></span></td><td></td><td>204</td><td>0</td><td></td><td></td></tr>
+  </table>
+  <div class="lower">
+    <div class="req"><div style="color:#666;font-family:sans-serif;margin-bottom:4px"><b style="color:#222;border-bottom:2px solid #e8642c">Request</b>　Response</div>
+      GET /shop/orders/41 HTTP/1.1<br>Host: shop.mock:8090<br>Cookie: session=…<br>Accept: application/json</div>
+    <div class="side"><h4>経路</h4><div class="path">TOP &gt; 注文履歴 &gt; 詳細</div>
+      <h4>パラメーター</h4>
+      <table style="font-size:12px"><tr><th>名前</th><th>値</th><th>判定</th></tr><tr><td>パスの 3 段目</td><td>41</td><td>ID</td></tr></table>
+      <h4 style="margin-top:8px">備考</h4><div style="border:1px solid #ccc;height:28px;padding:3px">パスパラメーターではない場合、診断対象外です</div>
+    </div>
+  </div>
+  <div class="status">全 12 通信 ／ 選定 7 ／ 未判断 1 ／ 経路未確定 2 ｜ ブラウザー連携: 接続中 ｜ 保存済み</div>
+</div>
+<span class="call" style="left:120px;top:60px">1</span>
+<span class="call" style="left:178px;top:236px">2</span>
+<span class="call" style="left:595px;top:278px">3</span>
+<span class="call" style="left:285px;top:424px">4</span>
+<span class="call" style="left:6px;top:456px">5</span>
+<div class="drag" style="left:22px;top:476px;width:420px;height:24px"></div>
+<span style="position:absolute;left:452px;top:480px;color:#c0392b;font-weight:bold">↖ 行を上の操作へドラッグすると、その操作に結び付く</span>
+</div>
+<div class="legend">
+<b class="n">1</b>「経路ツリー」を主の画面にします。今の平らな表は「一覧」タブに残し、列で並べ替えたいときに使います。<br>
+<b class="n">2</b>経路の「&gt;」1 つにつき 1 段下げます。太字の行が操作で、その下に、その操作で出た通信が並びます。<br>
+<b class="n">3</b>重複の代表は ★、それ以外は灰色にします。「重複を隠す」で代表だけにできます。<br>
+<b class="n">4</b>操作の行に「選定数 / 通信数」と「未判断」を出し、選び忘れが一目で分かるようにします。<br>
+<b class="n">5</b>経路の分からない通信は一番下の「経路未確定」にまとめます。正しい操作へドラッグすると結び付き、「要確認」が外れます。<br>
+出力（CSV・Excel）は、ツリーの上から順に No. を振る案です。そうすると画面遷移の順に並びます。
+</div>
+</body></html>

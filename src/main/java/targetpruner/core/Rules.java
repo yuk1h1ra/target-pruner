@@ -41,6 +41,11 @@ public record Rules(String pathIdNote, Set<String> ignoredNames, Set<String> ign
                 .anyMatch(pattern -> pattern.endsWith("*") && lower.startsWith(pattern.substring(0, pattern.length() - 1)));
     }
 
+    public boolean staticPath(String segment) {
+        int dot = segment.lastIndexOf('.');
+        return dot >= 0 && staticExtensions.contains(segment.substring(dot + 1).toLowerCase(Locale.ROOT));
+    }
+
     private static Set<String> lower(Set<String> values) {
         return values.stream().map(value -> value.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
     }

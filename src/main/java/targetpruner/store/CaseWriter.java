@@ -6,6 +6,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import targetpruner.core.Analysis;
+import targetpruner.core.Rules;
 import targetpruner.model.Capture;
 
 import java.io.IOException;
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public final class CaseWriter implements AutoCloseable {
-    public record Status(Path path, String name, long saved, int unsaved, String error, Path backup) {}
+    public record Status(Path path, String name, long saved, int unsaved, String error, Path backup, Object session) {}
 
     private static final int BATCH_SIZE = 200;
     private static final long RETRY_NANOS = TimeUnit.SECONDS.toNanos(10);
@@ -65,6 +66,99 @@ public final class CaseWriter implements AutoCloseable {
 
     public Object session() {
         return session;
+    }
+
+    public void readRows(Object caseSession, Consumer<CaseRows.Snapshot> result) {
+        withCase(caseSession, () -> {
+            try {
+                result.accept(store.snapshot(analysis));
+            } catch (SQLException failure) {
+                result.accept(null);
+                throw failure;
+            }
+        }, false);
+    }
+
+    public void readDetail(Object caseSession, String id, Consumer<CaseRows.Detail> result) {
+        withCase(caseSession, () -> {
+            try {
+                result.accept(store.detail(id, analysis));
+            } catch (SQLException failure) {
+                result.accept(null);
+                throw failure;
+            }
+        }, false);
+    }
+
+    public void editRow(Object caseSession, String id, CaseRows.Edit edit, Object value) {
+        withCase(caseSession, () -> store.edit(id, edit, value, analysis), true);
+    }
+
+    public void deleteRow(Object caseSession, String id) {
+        withCase(caseSession, () -> {
+            store.delete(id);
+            saved = store.count();
+        }, true);
+    }
+
+    public void attachRow(Object caseSession, String id, List<String> path) {
+        withCase(caseSession, () -> store.attachRow(id, path), true);
+    }
+
+    public void reorderRow(Object caseSession, String id, String anchor, boolean after) {
+        withCase(caseSession, () -> store.reorderRow(id, anchor, after), true);
+    }
+
+    public void preferRow(Object caseSession, String id, boolean preferred) {
+        withCase(caseSession, () -> store.preferRow(id, preferred), true);
+    }
+
+    public void setOverride(Object caseSession, Rules.OverrideKey key, Rules.Decision value) {
+        withCase(caseSession, () -> {
+            var overrides = new HashMap<>(analysis.overrides());
+            if (value == null) overrides.remove(key);
+            else overrides.put(key, value);
+            var updated = new Analysis(analysis.rules(), overrides);
+            store.saveAnalysis(updated, false, false);
+            analysis = updated;
+        }, true);
+    }
+
+    public void saveDisplay(Object caseSession, String display) {
+        withCase(caseSession, () -> store.setting("ui.display", display), false);
+    }
+
+    public void saveTreeDisplay(Object caseSession, String display) {
+        withCase(caseSession, () -> store.setting("ui.tree", display), false);
+    }
+
+    public void saveRules(Object caseSession, Rules rules, String topUrl, boolean reselect, boolean rebuildKeys) {
+        withCase(caseSession, () -> {
+            var updated = new Analysis(rules, analysis.overrides());
+            store.saveRules(updated, topUrl, reselect, rebuildKeys);
+            analysis = updated;
+        }, true);
+    }
+
+    private void withCase(Object caseSession, SqlAction action, boolean mutation) {
+        submit(() -> {
+            if (store == null || caseSession != session || mutation && !flush(true)) return;
+            try {
+                action.run();
+                if (mutation) {
+                    error = null;
+                    publish();
+                }
+            } catch (SQLException | RuntimeException failure) {
+                fail(failure);
+                if (mutation) publish();
+            }
+        });
+    }
+
+    @FunctionalInterface
+    private interface SqlAction {
+        void run() throws SQLException;
     }
 
     public void readAnalysis(Object caseSession, Consumer<Analysis> result) {
@@ -263,7 +357,7 @@ public final class CaseWriter implements AutoCloseable {
     }
 
     private void publish() {
-        status.accept(new Status(store == null ? null : store.path(), name, saved, pending.size(), error, backup));
+        status.accept(new Status(store == null ? null : store.path(), name, saved, pending.size(), error, backup, session));
     }
 
     private void closeStore(CaseStore closing) {

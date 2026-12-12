@@ -56,7 +56,7 @@ public final class TargetPruner implements BurpExtension {
             loop.enter();
         });
         SwingUtilities.invokeLater(() -> {
-            var view = new MainTab(writer, api.persistence().preferences());
+            var view = new MainTab(writer, api.persistence().preferences(), api.userInterface());
             tab.set(view);
             api.userInterface().registerSuiteTab(NAME, view);
             log.logToOutput("Target Pruner tab registered.");

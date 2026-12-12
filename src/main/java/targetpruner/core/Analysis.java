@@ -3,6 +3,8 @@ package targetpruner.core;
 import targetpruner.model.Capture;
 
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 public record Analysis(Rules rules, Map<Rules.OverrideKey, Rules.Decision> overrides) {
     public Analysis {
@@ -18,6 +20,16 @@ public record Analysis(Rules rules, Map<Rules.OverrideKey, Rules.Decision> overr
     }
 
     public record RequestDecision(InitialSelector.Selection selection, String dupKey) {}
+
+    public record Field(String name, String value, String classification, Rules.OverrideKey key, boolean overridden) {}
+
+    public List<Field> inspect(Capture.Request request) {
+        var data = RequestData.from(request);
+        List<Field> fields = new ArrayList<>();
+        PathSegments.normalize(data, overrides, fields);
+        new DupKeyBuilder(data, rules, overrides).inspect(fields);
+        return List.copyOf(fields);
+    }
 
     public RequestDecision classify(Capture.Request request) {
         var data = RequestData.from(request);

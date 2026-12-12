@@ -156,15 +156,57 @@ public final class CaseStore implements AutoCloseable {
     }
 
     public void saveAnalysis(Analysis analysis, boolean reselect, boolean rebuildKeys) throws SQLException {
+        saveRules(analysis, null, reselect, rebuildKeys);
+    }
+
+    void saveRules(Analysis analysis, String topUrl, boolean reselect, boolean rebuildKeys) throws SQLException {
         transaction(db, () -> {
             boolean overridesChanged = !analysis().overrides().equals(analysis.overrides());
             CaseAnalysis.save(db, analysis);
             CaseAnalysis.recalculate(db, analysis, reselect, rebuildKeys || overridesChanged, false);
+            if (topUrl != null) CaseRows.setting(db, "path.topUrl", topUrl);
         });
     }
 
     public List<OutputSelector.Row> representatives(boolean includeBrowserOnly) throws SQLException {
         return CaseAnalysis.representatives(db, includeBrowserOnly);
+    }
+
+    CaseRows.Snapshot snapshot(Analysis analysis) throws SQLException {
+        return CaseRows.snapshot(db, analysis);
+    }
+
+    CaseRows.Detail detail(String id, Analysis analysis) throws SQLException {
+        return CaseRows.detail(db, id, analysis);
+    }
+
+    void edit(String id, CaseRows.Edit field, Object value, Analysis analysis) throws SQLException {
+        transaction(db, () -> {
+            CaseRows.edit(db, id, field, value);
+            if (field == CaseRows.Edit.EXCLUDED) {
+                CaseAnalysis.recalculateDuplicate(db, analysis, id);
+            }
+        });
+    }
+
+    void delete(String id) throws SQLException {
+        CaseRows.delete(db, id);
+    }
+
+    void attachRow(String id, List<String> path) throws SQLException {
+        transaction(db, () -> CaseRows.attach(db, id, path));
+    }
+
+    void reorderRow(String id, String anchor, boolean after) throws SQLException {
+        transaction(db, () -> CaseRows.reorder(db, id, anchor, after));
+    }
+
+    void preferRow(String id, boolean preferred) throws SQLException {
+        transaction(db, () -> CaseRows.prefer(db, id, preferred));
+    }
+
+    void setting(String key, String value) throws SQLException {
+        CaseRows.setting(db, key, value);
     }
 
     private static Connection connect(Path path) throws SQLException {

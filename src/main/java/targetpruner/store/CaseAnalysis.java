@@ -114,11 +114,36 @@ final class CaseAnalysis {
     static List<OutputSelector.Row> representatives(Connection db, boolean includeBrowserOnly) throws SQLException {
         List<OutputSelector.Row> rows = new ArrayList<>();
         try (var sql = db.createStatement(); var data = sql.executeQuery("""
-                SELECT id, manualRank, captureNo, selected, source, dupKey FROM exchange WHERE selected=1
+                SELECT id, manualRank, captureNo, selected, source, dupKey, transitionOverride,
+                       representative.value=id AS preferred
+                FROM exchange LEFT JOIN dup_group USING (dupKey)
+                LEFT JOIN settings AS representative ON representative.key='duplicate.representative.' || dup_group.groupNo
                 """)) {
             while (data.next()) rows.add(new OutputSelector.Row(data.getString(1), data.getLong(2), data.getLong(3),
-                    data.getBoolean(4), data.getString(5), data.getString(6)));
+                    data.getBoolean(4), data.getString(5), data.getString(6), data.getString(7), data.getBoolean(8)));
         }
         return OutputSelector.representatives(rows, includeBrowserOnly);
+    }
+
+    static void recalculateDuplicate(Connection db, Analysis analysis, String id) throws SQLException {
+        try (var sql = db.prepareStatement("""
+                SELECT requestedAt, inScope, host, port, secure, method, url, request, dupExcluded
+                FROM exchange WHERE id=? AND request IS NOT NULL
+                """)) {
+            sql.setString(1, id);
+            try (var row = sql.executeQuery()) {
+                if (!row.next()) return;
+                var request = RequestData.from(new Capture.Request(id, row.getLong("requestedAt"),
+                        row.getBoolean("inScope"), row.getString("host"), row.getInt("port"), row.getBoolean("secure"),
+                        row.getString("method"), row.getString("url"), row.getBytes("request")));
+                String key = analysis.duplicateKey(request, row.getBoolean("dupExcluded") ? id : null);
+                registerGroup(db, key);
+                try (var update = db.prepareStatement("UPDATE exchange SET dupKey=? WHERE id=?")) {
+                    update.setString(1, key);
+                    update.setString(2, id);
+                    update.executeUpdate();
+                }
+            }
+        }
     }
 }
