@@ -159,7 +159,7 @@ final class ExchangeList extends JPanel {
             detailRow = null;
             detail.clear();
             updating = true;
-            model.replace(session, List.of());
+            model.replace(session, List.of(), java.util.Map.of());
             updating = false;
             setVisible(current != null);
             if (current == null) {
@@ -194,7 +194,7 @@ final class ExchangeList extends JPanel {
         try {
             if (table.isEditing()) table.getCellEditor().stopCellEditing();
             analysis = snapshot.analysis();
-            model.replace(session, snapshot.rows());
+            model.replace(session, snapshot.rows(), snapshot.siblingOrder());
             if (opening) restore(snapshot.display());
             applyFilter();
             table.clearSelection();

@@ -17,7 +17,12 @@ public final class OutputSelector {
     }
 
     public static List<Row> representatives(List<Row> rows, boolean includeBrowserOnly) {
-        var eligible = RouteTree.build(rows).ordered().stream().filter(Row::selected)
+        return representatives(rows, includeBrowserOnly, Map.of());
+    }
+
+    public static List<Row> representatives(List<Row> rows, boolean includeBrowserOnly,
+                                            Map<List<String>, List<String>> siblingOrder) {
+        var eligible = RouteTree.build(rows, siblingOrder).ordered().stream().filter(Row::selected)
                 .filter(row -> includeBrowserOnly || !"BROWSER".equals(row.source())).toList();
         Map<String, String> representatives = new HashMap<>();
         for (var row : eligible) {

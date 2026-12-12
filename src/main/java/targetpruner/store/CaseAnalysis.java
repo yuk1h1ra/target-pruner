@@ -122,7 +122,7 @@ final class CaseAnalysis {
             while (data.next()) rows.add(new OutputSelector.Row(data.getString(1), data.getLong(2), data.getLong(3),
                     data.getBoolean(4), data.getString(5), data.getString(6), data.getString(7), data.getBoolean(8)));
         }
-        return OutputSelector.representatives(rows, includeBrowserOnly);
+        return OutputSelector.representatives(rows, includeBrowserOnly, CaseRows.siblingOrder(db));
     }
 
     static void recalculateDuplicate(Connection db, Analysis analysis, String id) throws SQLException {

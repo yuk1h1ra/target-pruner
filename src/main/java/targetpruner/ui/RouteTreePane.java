@@ -165,7 +165,7 @@ final class RouteTreePane extends JPanel {
             restore(snapshot.treeDisplay());
         }
         analysis = snapshot.analysis();
-        tree = RouteTree.build(snapshot.rows());
+        tree = RouteTree.build(snapshot.rows(), snapshot.siblingOrder());
         duplicates = new DuplicateDisplay(tree.ordered());
         all = snapshot.rows().size();
         selected = snapshot.rows().stream().filter(ExchangeRow::selected).count();
@@ -388,7 +388,7 @@ final class RouteTreePane extends JPanel {
         @Override public int getSourceActions(JComponent component) { return MOVE; }
         @Override protected Transferable createTransferable(JComponent component) {
             var line = selection();
-            if (line == null || line.operation()) return null;
+            if (line == null || line.operation() && line.path().isEmpty()) return null;
             moving = line;
             sourceSession = session;
             return new StringSelection("");
@@ -400,12 +400,30 @@ final class RouteTreePane extends JPanel {
             int index = location.getRow();
             if (index < 0) return null;
             var next = index < model.lines.size() ? model.lines.get(index) : null;
+            if (moving.operation()) {
+                if (!location.isInsertRow()) {
+                    if (!sibling(next)) return null;
+                    var cell = table.getCellRect(index, 0, true);
+                    boolean after = location.getDropPoint().y >= cell.y + cell.height / 2;
+                    return new Target(next, after);
+                }
+                if (sibling(next)) return new Target(next, false);
+                var previous = index > 0 ? model.lines.get(index - 1) : null;
+                return sibling(previous) ? new Target(previous, true) : null;
+            }
             if (!location.isInsertRow()) {
                 return next != null && next.operation() && !next.path().isEmpty() ? new Target(next, false) : null;
             }
             if (sameOperation(next)) return new Target(next, false);
             var previous = index > 0 ? model.lines.get(index - 1) : null;
             return sameOperation(previous) ? new Target(previous, true) : null;
+        }
+
+        private boolean sibling(Line line) {
+            int size = moving.path().size();
+            return line != null && line.operation() && line.path().size() == size
+                    && !line.path().equals(moving.path())
+                    && line.path().subList(0, size - 1).equals(moving.path().subList(0, size - 1));
         }
 
         private boolean sameOperation(Line line) {
@@ -417,6 +435,10 @@ final class RouteTreePane extends JPanel {
         @Override public boolean importData(TransferSupport support) {
             var target = target(support);
             if (target == null) return false;
+            if (moving.operation()) {
+                writer.reorderOperation(session, moving.path(), target.line().path(), target.after());
+                return true;
+            }
             String id = moving.exchange().id();
             if (target.line().operation()) {
                 collapsed.remove(target.line().path());

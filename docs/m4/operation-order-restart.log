@@ -1,0 +1,11 @@
+PID                  STARTED
+   5398 Sat Dec 12 19:54:48 2026
+Saved child order: [[['TOP'], ['Cart', 'Orders']]]
+#1: rank=1000, route='TOP > Orders > Detail'
+#2: rank=500, route='TOP > Orders > Detail'
+#3: rank=3000, route='TOP > Cart'
+#4: rank=4000, route=None
+#5: rank=5000, route=None
+#6: rank=6000, route=None
+#7: rank=7000, route=None
+PASS: 7 IDs, capture numbers, ranks, and route overrides match the original fixture.

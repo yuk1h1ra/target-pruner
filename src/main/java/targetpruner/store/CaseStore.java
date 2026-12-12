@@ -201,6 +201,10 @@ public final class CaseStore implements AutoCloseable {
         transaction(db, () -> CaseRows.reorder(db, id, anchor, after));
     }
 
+    void reorderOperation(List<String> source, List<String> target, boolean after) throws SQLException {
+        transaction(db, () -> CaseRows.reorderOperation(db, source, target, after));
+    }
+
     void preferRow(String id, boolean preferred) throws SQLException {
         transaction(db, () -> CaseRows.prefer(db, id, preferred));
     }
