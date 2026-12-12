@@ -1,0 +1,9 @@
+  major version: 61
+com/google/gson/Gson.class
+org/sqlite/JDBC.class
+META-INF/services/java.sql.Driver
+No Burp API or JUnit classes in the JAR.
+e1d03e7d9c8c6dd1b5556ad758781b4cfad7968fd41124e5e8be615024fc45cd  /work/target/target-pruner-0.1.jar
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Corretto-25.0.5.1.2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Corretto-25.0.5.1.2 (build 25.0.5.1+2-LTS, mixed mode)
