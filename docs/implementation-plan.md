@@ -47,7 +47,6 @@ Maven Central の `net.portswigger.burp.extensions:montoya-api:2026.7`（2026-12
 | Proxy 通信の取得（§1, §5） | `api.proxy().registerRequestHandler(ProxyRequestHandler)` / `registerResponseHandler(ProxyResponseHandler)`。`InterceptedRequest/InterceptedResponse#messageId()`、`InterceptedResponse#initiatingRequest()` |
 | 対象範囲（設計§2・§5） | `HttpRequest#isInScope()`、`api.scope().isInScope(String)`（Suite 全体の Target scope） |
 | 通信先の保存と復元（設計§5） | `HttpRequest#httpService()` → `HttpService#host()`, `port()`, `secure()`。復元は `HttpRequest.httpRequest(HttpService, ByteArray)`、`HttpService.httpService(String, int, boolean)`、`HttpResponse.httpResponse(ByteArray)` |
-| 既存の Proxy 履歴の取り込み（設けるかはオーナー確認中） | `api.proxy().history()` → `ProxyHttpRequestResponse#time()`, `finalRequest()`, `response()`, `httpService()`（`url()`・`method()`・`host()` などは 2026.7 で非推奨） |
 | 原文の保存（§5） | `HttpRequest#toByteArray()` / `HttpResponse#toByteArray()`（`ByteArray`）で取り出し、案件ファイルに書く（`Persistence` は使わない） |
 | 要求と応答の結び付け | `InterceptedRequest#messageId()` と `InterceptedResponse#messageId()`（Javadoc: 1 組の要求と応答に固有）。要求は書き換えず `ProxyRequestReceivedAction.continueWith` で返す |
 | 番号ヘッダーを足す場合だけ（§3.2） | `InterceptedRequest#headerValue`、`withRemovedHeader`、`api.http().registerHttpHandler(HttpHandler)` |
@@ -84,7 +83,7 @@ browser-extension/
 
 - **content script**: `click` と、入力欄での Enter による送信を検知する。要素名は表示テキスト → `aria-label` → `title` → `alt` → `placeholder` の順で取り、文字がなければ「（検索アイコン）」のような括弧付きの説明を作る（設計§1）。Enter 送信は「入力欄名（Enter）」とする。画面名は入れない。
 - **background**: `webRequest` の `onBeforeRequest` / `onCompleted` / `onErrorOccurred` などで、タブ ID・時刻・URL・メソッド・発生元を観測する。`webNavigation` で戻る／進む・URL 入力・別タブ生成を観測する。Firefox の MV3 の background は常駐しないイベントページなので、失ってはならない状態（送信キューと連番）は `storage.local` に置き、判定は持たない。
-- **経路の木**: 経路の木は Burp 拡張の側で作り、案件ファイルに保存する（詳細設計§7）。経路は「その画面に至る最短の操作列」とし、一度見た画面に戻ったら（戻るボタンでもリンクでも）そこから枝分かれさせる。URL 入力・ブックマーク・新しいタブは根からやり直す（設計§1）。ページから開いた別タブ（SSO など）の扱いはオーナー確認中（詳細設計§16）。
+- **経路の木**: 経路の木は Burp 拡張の側で作り、案件ファイルに保存する（詳細設計§7）。経路は「その画面に至る最短の操作列」とし、一度見た画面に戻ったら（戻るボタンでもリンクでも）そこから枝分かれさせる。URL 入力・ブックマーク・自分で開いた新しいタブは根からやり直し、リンクから開いた別タブ（SSO など）は開いた元の操作の続きにする。根は案件ごとに設定した TOP の画面とする（設計§1、詳細設計§7）。
 - 拡張は Firefox Developer Edition に署名なしで入れる（§8 決定 7）。翌日も使えるよう、一時読み込みではなく通常インストールの手順を README に書く。Firefox 版を先に作り、Chrome 版は M7 で作る（レビューC2 は採らない）。記録に Burp 内蔵ブラウザーは使わない。
 
 使う WebExtension API（`webRequest` の各イベントで取れる項目、Firefox と Chrome の Manifest V3 での差、`webRequest` の権限）は、M0 の技術検証で MDN／Chrome の公式文書と実機で確かめてから使う。この計画では細部を前提にしない。
@@ -139,7 +138,6 @@ browser-extension/
 | `note` | 備考 | §3, §4 |
 | `editedFields` | 手で直した項目の一覧。ここに載った項目は、遅れて届いた応答や再計算で上書きしない | §6 |
 | `capturedAt` / `respondedAt` | 時刻 | — |
-| `segmentLabel` | 記録の区切りラベル（ロールなど）。項目だけ用意し、最初の版では使わない（レビューB6） | — |
 
 対象選定・重複番号・要確認は、別々の項目として持つ（設計§3）。取得番号・表示の並び順・手動の並び順は、別々の項目（表示の並び順は行の外）として持ち、互いに計算で作らない（設計§6）。
 
@@ -229,7 +227,7 @@ PR #1 で未決事項として挙げた 11 件は、次のとおり決めた。
 
 #### 2026-12-12 第三者レビューへの対応（オーナー決定）
 
-レビュー（A1〜A7、B1〜B8、C1〜C3、D、E）に対し、次のとおり決めた。詳細設計で決めたもの（B1・B2・B3・B4・B6・C3）は詳細設計の該当節を参照。
+レビュー（A1〜A7、B1〜B8、C1〜C3、D、E）に対し、次のとおり決めた。詳細設計で決めたもの（B1・B2・B3・B4・B6・C3）は詳細設計の該当節を参照。詳細設計の初版で挙げたオーナーへの確認事項 10 件の決定は、詳細設計§16 にまとめた。
 
 | # | レビュー | 決定 | 反映先 |
 | --- | --- | --- | --- |
@@ -245,7 +243,7 @@ PR #1 で未決事項として挙げた 11 件は、次のとおり決めた。
 | 10 | B8 値を伏せる | オプションは付けない。秘密値は実値で出す | 設計§4 |
 | 11 | A5 通信先 | host・port・secure を保存する（オーナー判断不要） | 設計§5、§4.2 |
 | 12 | D | 署名なしでの通常インストール手順を書く。Firefox を使い、Burp 内蔵ブラウザーは対象外 | 設計 冒頭、§3.1 |
-| 13 | E | 別タブの SSO は Target scope で判断、パスの ID と空の値・配列の扱いは詳細設計§6、手で直す時間は手順書で計る、既存の Proxy 履歴の取り込みは設計書に 1 行書いた（設けるかはオーナー確認中） | 設計§1・§2・§6、詳細設計§6・§14 |
+| 13 | E | 別タブの SSO は Target scope で判断、パスの ID と空の値・配列の扱いは詳細設計§6、手で直す時間は手順書で計る、既存の Proxy 履歴は取り込まない（機能も入れない。詳細設計§16） | 設計§1・§2・§6、詳細設計§6・§14 |
 | 14 | C2 Chrome | 採らない。Chrome 対応は M7 に残す | §3.1、§6 |
 
 ### 8.2 残る確認事項
