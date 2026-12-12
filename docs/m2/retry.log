@@ -1,0 +1,11 @@
+3 rows identical by UUID, captureNo, manualRank, metadata and raw bytes
+#1 99353c67-a13a-4b58-87ae-5aa6b794fb92 rank=1000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/large
+  req 112 bytes SHA-256 00c8e666982e795b64a1453586f55a7cfce7da89188856360eb43435825ba0b5; res 3145886 bytes SHA-256 5333742a76156c3fe3c9b4ea67d53f97aba29d4f6f51eb34f2671586914dbae3; responseOmitted=0
+#2 65ea774d-df96-42c4-af72-1d8a4670e595 rank=2000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/post
+  req 195 bytes SHA-256 4f30294e3001d8019a959442448c14b14994b38bdbef2dad2ccb5d05dfa37560; res 164 bytes SHA-256 d4c6bc8bdf8f7be4e0e834cd35d8eae76075e5394e8df5b50465c803bdfd5253; responseOmitted=0
+#3 bb97c642-baaa-45f4-8136-a0a2b7f058e3 rank=3000 scope=0 m2.test:8090 secure=0 http://m2.test:8090/outside
+  req 107 bytes SHA-256 c2181401dc9408cd9878b71a3a05386064b6c1a812ffb75c5efd881a5458eaad; res -; responseOmitted=1
+#4 59907256-d826-437a-96d3-b58a33584135 rank=4000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/locked
+  req 113 bytes SHA-256 7cdfb4f7f235c00a7852743d90e72c13a9b474137a880570de4caf9e41c1efff; res 165 bytes SHA-256 85650a52151109625bff7da223010badbe0c20dd07439f6755a29d990449abba; responseOmitted=0
+#5 5894048b-0bbe-4d08-bd3a-d6102217a0d7 rank=5000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/retry
+  req 112 bytes SHA-256 7b27f2bba57c814965f859a3ea15a5bc9747d68bbe845f445191c1e644f2c931; res 165 bytes SHA-256 6f53b6b748f850e031e07c53aaaae33ac0b0e9da18d2b4ed5869339b3157d85a; responseOmitted=0

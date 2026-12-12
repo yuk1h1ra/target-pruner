@@ -1,0 +1,290 @@
+package targetpruner.store;
+
+import org.sqlite.JDBC;
+import targetpruner.model.Capture;
+import targetpruner.model.CaseInfo;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.SecureRandom;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Properties;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+public final class CaseStore implements AutoCloseable {
+    private static final int VERSION = 1;
+    private static final String APP_VERSION = "0.1";
+    private final Connection db;
+    private final Path path;
+
+    private CaseStore(Path path, Connection db) {
+        this.path = path;
+        this.db = db;
+    }
+
+    public Path path() {
+        return path;
+    }
+
+    public static CaseStore create(Path path, String name, long now) throws IOException, SQLException {
+        Files.createFile(path);
+        try (Connection db = connect(path)) {
+            configure(db);
+            transaction(db, () -> {
+                try (Statement sql = db.createStatement()) {
+                    sql.execute("""
+                            CREATE TABLE meta (
+                                schemaVersion INTEGER NOT NULL, caseId TEXT PRIMARY KEY,
+                                caseName TEXT NOT NULL, createdAt INTEGER NOT NULL,
+                                updatedAt INTEGER NOT NULL, nextCaptureNo INTEGER NOT NULL,
+                                appVersion TEXT NOT NULL, pairedOrigin TEXT, token TEXT NOT NULL
+                            )
+                            """);
+                    sql.execute("""
+                            CREATE TABLE exchange (
+                                id TEXT PRIMARY KEY, captureNo INTEGER NOT NULL UNIQUE,
+                                manualRank INTEGER NOT NULL, source TEXT NOT NULL DEFAULT 'BURP',
+                                inScope INTEGER NOT NULL, host TEXT, port INTEGER, secure INTEGER,
+                                method TEXT NOT NULL, url TEXT NOT NULL, requestedAt INTEGER NOT NULL,
+                                respondedAt INTEGER, statusCode INTEGER, responseMime TEXT,
+                                request BLOB, response BLOB, responseOmitted INTEGER NOT NULL DEFAULT 0,
+                                selected INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '',
+                                dupKey TEXT NOT NULL DEFAULT '', dupExcluded INTEGER NOT NULL DEFAULT 0,
+                                linkActionId TEXT, linkNodeId TEXT,
+                                linkConfidence TEXT NOT NULL DEFAULT 'NONE', linkReason TEXT,
+                                browserRequestId TEXT, transitionOverride TEXT,
+                                reviewCleared INTEGER NOT NULL DEFAULT 0,
+                                editedFields TEXT NOT NULL DEFAULT '[]'
+                            )
+                            """);
+                    sql.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+                    sql.execute("PRAGMA user_version=" + VERSION);
+                }
+                try (PreparedStatement insert = db.prepareStatement(
+                        "INSERT INTO meta VALUES (?, ?, ?, ?, ?, 1, ?, NULL, ?)")) {
+                    byte[] token = new byte[32];
+                    new SecureRandom().nextBytes(token);
+                    insert.setInt(1, VERSION);
+                    insert.setString(2, UUID.randomUUID().toString());
+                    insert.setString(3, name);
+                    insert.setLong(4, now);
+                    insert.setLong(5, now);
+                    insert.setString(6, APP_VERSION);
+                    insert.setString(7, HexFormat.of().formatHex(token));
+                    insert.executeUpdate();
+                }
+            });
+        } catch (SQLException | RuntimeException failure) {
+            try {
+                Files.deleteIfExists(path);
+            } catch (IOException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+        return open(path);
+    }
+
+    public static CaseStore open(Path path) throws IOException, SQLException {
+        if (!Files.isRegularFile(path)) {
+            throw new IOException("案件ファイルが見つかりません");
+        }
+        Connection db = connect(path);
+        try {
+            int version = Integer.parseInt(scalar(db, "PRAGMA user_version"));
+            if (version > VERSION) {
+                throw new SQLException("この案件は新しい版の Target Pruner で作られています");
+            }
+            if (version != VERSION) {
+                throw new SQLException("Target Pruner の案件形式を確認できません");
+            }
+            CaseStore store = new CaseStore(path, db);
+            if (!"ok".equals(scalar(db, "PRAGMA integrity_check")) || store.info().schemaVersion() != version) {
+                throw new SQLException("案件ファイルの整合性を確認できません");
+            }
+            configure(db);
+            return store;
+        } catch (SQLException | RuntimeException failure) {
+            db.close();
+            throw failure;
+        }
+    }
+
+    private static Connection connect(Path path) throws SQLException {
+        return new JDBC().connect("jdbc:sqlite:" + path.toUri().toASCIIString() + "?mode=rw", new Properties());
+    }
+
+    private static void configure(Connection db) throws SQLException {
+        try (Statement sql = db.createStatement()) {
+            sql.execute("PRAGMA busy_timeout=500");
+            if (!"wal".equalsIgnoreCase(scalar(db, "PRAGMA journal_mode=WAL"))) {
+                throw new SQLException("WAL を有効にできません");
+            }
+            sql.execute("PRAGMA synchronous=FULL");
+            sql.execute("PRAGMA foreign_keys=ON");
+        }
+    }
+
+    public CaseInfo info() throws SQLException {
+        try (Statement sql = db.createStatement(); ResultSet rows = sql.executeQuery("SELECT * FROM meta")) {
+            if (!rows.next()) {
+                throw new SQLException("案件のメタデータがありません");
+            }
+            return new CaseInfo(rows.getInt("schemaVersion"), rows.getString("caseId"),
+                    rows.getString("caseName"), rows.getLong("createdAt"), rows.getLong("updatedAt"),
+                    rows.getLong("nextCaptureNo"), rows.getString("appVersion"),
+                    rows.getString("pairedOrigin"), rows.getString("token"));
+        }
+    }
+
+    public long count() throws SQLException {
+        return Long.parseLong(scalar(db, "SELECT count(*) FROM exchange"));
+    }
+
+    public void write(List<Capture> changes, long now) throws SQLException {
+        transaction(db, () -> {
+            long next = info().nextCaptureNo();
+            long rank = Long.parseLong(scalar(db, "SELECT coalesce(max(manualRank), 0) FROM exchange"));
+            try (PreparedStatement request = db.prepareStatement("""
+                    INSERT INTO exchange (id, captureNo, manualRank, inScope, host, port, secure,
+                                          method, url, requestedAt, request, responseOmitted)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO NOTHING
+                    """);
+                 PreparedStatement response = db.prepareStatement("""
+                    UPDATE exchange SET respondedAt=?, statusCode=?, responseMime=?, response=?
+                    WHERE id=? AND inScope=1
+                    """)) {
+                for (Capture change : changes) {
+                    if (change instanceof Capture.Request row) {
+                        request.setString(1, row.id());
+                        request.setLong(2, next);
+                        request.setLong(3, rank + 1000);
+                        request.setBoolean(4, row.inScope());
+                        request.setString(5, row.host());
+                        request.setInt(6, row.port());
+                        request.setBoolean(7, row.secure());
+                        request.setString(8, row.method());
+                        request.setString(9, row.url());
+                        request.setLong(10, row.time());
+                        request.setBytes(11, row.bytes());
+                        request.setBoolean(12, !row.inScope());
+                        if (request.executeUpdate() == 1) {
+                            next++;
+                            rank += 1000;
+                        }
+                    } else if (change instanceof Capture.Response row) {
+                        response.setLong(1, row.time());
+                        response.setInt(2, row.status());
+                        response.setString(3, row.mime());
+                        response.setBytes(4, row.bytes());
+                        response.setString(5, row.id());
+                        response.executeUpdate();
+                    }
+                }
+            }
+            try (PreparedStatement update = db.prepareStatement(
+                    "UPDATE meta SET nextCaptureNo=?, updatedAt=?, appVersion=?")) {
+                update.setLong(1, next);
+                update.setLong(2, now);
+                update.setString(3, APP_VERSION);
+                update.executeUpdate();
+            }
+        });
+    }
+
+    public void copyTo(Path destination) throws IOException, SQLException {
+        Files.createFile(destination);
+        try {
+            vacuumInto(destination);
+        } catch (SQLException failure) {
+            try {
+                Files.deleteIfExists(destination);
+            } catch (IOException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+    }
+
+    private void vacuumInto(Path destination) throws SQLException {
+        try (PreparedStatement vacuum = db.prepareStatement("VACUUM INTO ?")) {
+            vacuum.setString(1, destination.toString());
+            vacuum.execute();
+        }
+    }
+
+    public void dailyBackup(LocalDate day) throws IOException, SQLException {
+        Path backup = path.resolveSibling(path.getFileName() + ".bak-" + day.format(DateTimeFormatter.BASIC_ISO_DATE));
+        if (!Files.exists(backup)) {
+            Path temporary = Files.createTempFile(backup.toAbsolutePath().getParent(), ".tpcase-backup-", ".part");
+            try {
+                vacuumInto(temporary);
+                Files.move(temporary, backup, StandardCopyOption.ATOMIC_MOVE);
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
+        }
+        for (Path old : backups(path).stream().skip(3).toList()) {
+            Files.delete(old);
+        }
+    }
+
+    public static List<Path> backups(Path path) throws IOException {
+        Pattern name = Pattern.compile(Pattern.quote(path.getFileName() + ".bak-") + "[0-9]{8}");
+        try (var files = Files.list(path.toAbsolutePath().getParent())) {
+            return files.filter(file -> name.matcher(file.getFileName().toString()).matches())
+                    .sorted(Comparator.reverseOrder()).toList();
+        }
+    }
+
+    private static String scalar(Connection db, String query) throws SQLException {
+        try (Statement sql = db.createStatement(); ResultSet rows = sql.executeQuery(query)) {
+            if (!rows.next()) {
+                throw new SQLException("案件ファイルを読み取れません");
+            }
+            return rows.getString(1);
+        }
+    }
+
+    private static void transaction(Connection db, SqlWork work) throws SQLException {
+        // Explicit commands keep a successful COMMIT separate from JDBC auto-commit changes.
+        try (Statement sql = db.createStatement()) {
+            sql.execute("BEGIN IMMEDIATE");
+            try {
+                work.run();
+                sql.execute("COMMIT");
+            } catch (SQLException | RuntimeException failure) {
+                try {
+                    sql.execute("ROLLBACK");
+                } catch (SQLException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+                throw failure;
+            }
+        }
+    }
+
+    @Override
+    public void close() throws SQLException {
+        try (db; Statement sql = db.createStatement();
+             ResultSet checkpoint = sql.executeQuery("PRAGMA wal_checkpoint(TRUNCATE)")) {
+            if (checkpoint.next() && checkpoint.getInt(1) != 0) {
+                throw new SQLException("WAL のチェックポイントを完了できません");
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface SqlWork {
+        void run() throws SQLException;
+    }
+}

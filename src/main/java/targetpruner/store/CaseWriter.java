@@ -1,0 +1,349 @@
+package targetpruner.store;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
+import targetpruner.model.Capture;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayDeque;
+import java.util.Base64;
+import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+public final class CaseWriter implements AutoCloseable {
+    public record Status(Path path, String name, long saved, int unsaved, String error, Path backup) {}
+
+    private static final int BATCH_SIZE = 200;
+    private static final long RETRY_NANOS = TimeUnit.SECONDS.toNanos(10);
+    private static final Gson JSON = new GsonBuilder()
+            .registerTypeAdapter(byte[].class, (JsonSerializer<byte[]>) (bytes, type, context) ->
+                    new JsonPrimitive(Base64.getEncoder().encodeToString(bytes)))
+            .registerTypeAdapter(byte[].class, (JsonDeserializer<byte[]>) (value, type, context) ->
+                    Base64.getDecoder().decode(value.getAsString()))
+            .create();
+    private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(task ->
+            new Thread(task, "tp-writer"));
+    private final ArrayDeque<Capture> pending = new ArrayDeque<>();
+    private final Clock clock;
+    private final Consumer<Status> status;
+    private final Consumer<Exception> errors;
+    private volatile Object session;
+    private CaseStore store;
+    private String caseId;
+    private String name;
+    private long saved;
+    private long retryAfter;
+    private String error;
+    private Path backup;
+
+    public CaseWriter(Clock clock, Consumer<Status> status, Consumer<Exception> errors) {
+        this.clock = clock;
+        this.status = status;
+        this.errors = errors;
+        worker.scheduleWithFixedDelay(() -> flush(false), 500, 500, TimeUnit.MILLISECONDS);
+    }
+
+    public Object session() {
+        return session;
+    }
+
+    public void accept(Object caseSession, Capture capture) {
+        submit(() -> {
+            if (caseSession != session || store == null) {
+                return;
+            }
+            pending.add(capture);
+            if (pending.size() >= BATCH_SIZE) {
+                flush(false);
+            } else if (error != null) {
+                publish();
+            }
+        });
+    }
+
+    public void open(Path path, String newName, Predicate<Path> importUnsaved) {
+        submit(() -> {
+            if (store != null && store.path().equals(path) && newName == null) {
+                publish();
+                return;
+            }
+            if (!flush(true)) {
+                return;
+            }
+            backup = null;
+            CaseStore candidate = null;
+            try {
+                candidate = newName == null ? CaseStore.open(path) : CaseStore.create(path, newName, clock.millis());
+                if (newName == null) {
+                    candidate.dailyBackup(LocalDate.now(clock));
+                    recover(candidate, importUnsaved);
+                }
+                attach(candidate, new Object());
+                candidate = null;
+            } catch (IOException | SQLException | RuntimeException failure) {
+                if (newName == null && candidate == null) {
+                    try {
+                        backup = CaseStore.backups(path).stream().findFirst().orElse(null);
+                    } catch (IOException backupFailure) {
+                        failure.addSuppressed(backupFailure);
+                    }
+                }
+                fail(failure);
+            } finally {
+                closeStore(candidate);
+                publish();
+            }
+        });
+    }
+
+    private void attach(CaseStore candidate, Object caseSession) throws SQLException {
+        var info = candidate.info();
+        long candidateCount = candidate.count();
+        closeStore(store);
+        store = candidate;
+        caseId = info.caseId();
+        name = info.caseName();
+        saved = candidateCount;
+        session = caseSession;
+        error = null;
+        backup = null;
+    }
+
+    public void saveAs(Path destination) {
+        submit(() -> {
+            if (store == null) {
+                return;
+            }
+            CaseStore candidate = null;
+            try {
+                store.copyTo(destination);
+                candidate = CaseStore.open(destination);
+                if (!pending.isEmpty()) {
+                    candidate.write(List.copyOf(pending), clock.millis());
+                }
+                attach(candidate, session);
+                candidate = null;
+                pending.clear();
+                retryAfter = 0;
+            } catch (IOException | SQLException | RuntimeException failure) {
+                fail(failure);
+            } finally {
+                closeStore(candidate);
+                publish();
+            }
+        });
+    }
+
+    public void restoreBackup(Path source, Path destination, Predicate<Path> importUnsaved) {
+        submit(() -> {
+            if (!flush(true)) {
+                return;
+            }
+            try {
+                Files.copy(source, destination);
+                open(destination, null, importUnsaved);
+            } catch (IOException failure) {
+                fail(failure);
+                publish();
+            }
+        });
+    }
+
+    public void closeCase() {
+        submit(() -> {
+            if (flush(true)) {
+                detach();
+                publish();
+            }
+        });
+    }
+
+    private void detach() {
+        session = null;
+        closeStore(store);
+        store = null;
+        caseId = null;
+        name = null;
+        saved = 0;
+        backup = null;
+    }
+
+    private boolean flush(boolean force) {
+        if (pending.isEmpty()) {
+            return true;
+        }
+        if (!force && retryAfter != 0 && System.nanoTime() - retryAfter < 0) {
+            return false;
+        }
+        try {
+            do {
+                List<Capture> batch = pending.stream().limit(BATCH_SIZE).toList();
+                store.write(batch, clock.millis());
+                batch.forEach(change -> pending.removeFirst());
+            } while (!pending.isEmpty());
+            saved = store.count();
+            error = null;
+            retryAfter = 0;
+            publish();
+            return true;
+        } catch (SQLException | RuntimeException failure) {
+            retryAfter = System.nanoTime() + RETRY_NANOS;
+            fail(failure);
+            publish();
+            return false;
+        }
+    }
+
+    private void fail(Exception failure) {
+        error = failure.getMessage();
+        errors.accept(failure);
+    }
+
+    private void publish() {
+        status.accept(new Status(store == null ? null : store.path(), name, saved, pending.size(), error, backup));
+    }
+
+    private void closeStore(CaseStore closing) {
+        if (closing != null) {
+            try {
+                closing.close();
+            } catch (SQLException failure) {
+                fail(failure);
+            }
+        }
+    }
+
+    private void submit(Runnable task) {
+        try {
+            worker.execute(task);
+        } catch (RejectedExecutionException stopped) {
+            if (!worker.isShutdown()) {
+                throw stopped;
+            }
+        }
+    }
+
+    @Override
+    public void close() {
+        submit(() -> {
+            try {
+                if (!flush(true) && !pending.isEmpty()) {
+                    spill();
+                }
+            } catch (IOException | RuntimeException failure) {
+                fail(failure);
+            } finally {
+                detach();
+                publish();
+            }
+        });
+        worker.shutdown();
+        boolean interrupted = false;
+        try {
+            while (!worker.isTerminated()) {
+                try {
+                    worker.awaitTermination(1, TimeUnit.SECONDS);
+                } catch (InterruptedException failure) {
+                    interrupted = true;
+                }
+            }
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    private void spill() throws IOException {
+        String prefix = store.path().getFileName() + ".unsaved-" + clock.millis() + "-";
+        Path directory = store.path().toAbsolutePath().getParent();
+        Path recovery;
+        try {
+            recovery = writeRecovery(directory, prefix);
+        } catch (IOException failure) {
+            try {
+                recovery = writeRecovery(Path.of(System.getProperty("java.io.tmpdir")), fallbackPrefix(caseId));
+            } catch (IOException fallbackFailure) {
+                fallbackFailure.addSuppressed(failure);
+                throw fallbackFailure;
+            }
+        }
+        errors.accept(new IOException("未保存の通信の復旧ファイル: " + recovery));
+    }
+
+    private Path writeRecovery(Path directory, String prefix) throws IOException {
+        Path temporary = Files.createTempFile(directory, prefix, ".part");
+        String name = temporary.getFileName().toString();
+        Path recovery = temporary.resolveSibling(name.substring(0, name.length() - 5) + ".json");
+        try {
+            try (var output = Files.newBufferedWriter(temporary, StandardOpenOption.WRITE)) {
+                JSON.toJson(new Recovery(caseId, pending.stream().map(RecoveryChange::from).toList()), output);
+            } catch (com.google.gson.JsonIOException failure) {
+                throw new IOException("未保存の通信を書き出せません", failure);
+            }
+            return Files.move(temporary, recovery);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private void recover(CaseStore candidate, Predicate<Path> confirm) throws IOException, SQLException {
+        String id = candidate.info().caseId();
+        recover(candidate, confirm, id, candidate.path().toAbsolutePath().getParent(),
+                candidate.path().getFileName() + ".unsaved-");
+        recover(candidate, confirm, id, Path.of(System.getProperty("java.io.tmpdir")), fallbackPrefix(id));
+    }
+
+    private static String fallbackPrefix(String id) {
+        return "target-pruner-" + id + ".unsaved-";
+    }
+
+    private void recover(CaseStore candidate, Predicate<Path> confirm, String id, Path directory,
+                         String prefix) throws IOException, SQLException {
+        try (var files = Files.list(directory)) {
+            for (Path recovery : files.filter(file -> file.getFileName().toString().startsWith(prefix)
+                    && file.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                if (!confirm.test(recovery)) {
+                    continue;
+                }
+                try (var input = Files.newBufferedReader(recovery)) {
+                    Recovery snapshot = JSON.fromJson(input, Recovery.class);
+                    if (snapshot == null || !id.equals(snapshot.caseId())) {
+                        throw new IOException("復旧ファイルの案件 ID が一致しません");
+                    }
+                    candidate.write(snapshot.changes().stream().map(RecoveryChange::capture).toList(), clock.millis());
+                }
+                Files.delete(recovery);
+            }
+        }
+    }
+
+    private record Recovery(String caseId, List<RecoveryChange> changes) {}
+
+    private record RecoveryChange(Capture.Request request, Capture.Response response) {
+        static RecoveryChange from(Capture capture) {
+            if (capture instanceof Capture.Request request) {
+                return new RecoveryChange(request, null);
+            }
+            return new RecoveryChange(null, (Capture.Response) capture);
+        }
+
+        Capture capture() {
+            return request == null ? response : request;
+        }
+    }
+}

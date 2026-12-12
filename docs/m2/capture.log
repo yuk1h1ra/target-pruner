@@ -1,0 +1,6 @@
+#1 99353c67-a13a-4b58-87ae-5aa6b794fb92 rank=1000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/large
+  req 112 bytes SHA-256 00c8e666982e795b64a1453586f55a7cfce7da89188856360eb43435825ba0b5; res 3145886 bytes SHA-256 5333742a76156c3fe3c9b4ea67d53f97aba29d4f6f51eb34f2671586914dbae3; responseOmitted=0
+#2 65ea774d-df96-42c4-af72-1d8a4670e595 rank=2000 scope=1 m2.test:8090 secure=0 http://m2.test:8090/inside/post
+  req 195 bytes SHA-256 4f30294e3001d8019a959442448c14b14994b38bdbef2dad2ccb5d05dfa37560; res 164 bytes SHA-256 d4c6bc8bdf8f7be4e0e834cd35d8eae76075e5394e8df5b50465c803bdfd5253; responseOmitted=0
+#3 bb97c642-baaa-45f4-8136-a0a2b7f058e3 rank=3000 scope=0 m2.test:8090 secure=0 http://m2.test:8090/outside
+  req 107 bytes SHA-256 c2181401dc9408cd9878b71a3a05386064b6c1a812ffb75c5efd881a5458eaad; res -; responseOmitted=1
