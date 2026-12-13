@@ -54,6 +54,25 @@ class RecordingTest {
     }
 
     @Test
+    void keepsPageLoadsButNotSpaHistoryUpdatesAsLoadingNavigations() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Cart view"),
+                "{'seq':3,'time':1001,'type':'navigation','event':'historyStateUpdated','tabId':1,"
+                        + "'url':'http://shop.test/#/cart','transitionType':'link','transitionQualifiers':[]}",
+                request(4, 1003, 1, "/cart/view", "xmlhttprequest"),
+                request(5, 4003, 1, "/cart/count", "xmlhttprequest"),
+                action(6, 10000, 1, "/#/cart", "Orders"),
+                nav(7, 10050, "/orders", "link", ""),
+                request(8, 15000, 1, "/orders/api", "xmlhttprequest"));
+        var observations = routes.observations();
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "CONFIRMED", null), observations.get(0).link());
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "ESTIMATED", "操作なし（自動の通信の可能性）"),
+                observations.get(1).link());
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view > Orders", "CONFIRMED", null), observations.get(2).link());
+    }
+
+    @Test
     void reattachesAlternativeRootAndKeepsTablessAndAmbiguousRequestsForReview() {
         var routes = routes(
                 nav(1, 100, "/mypage", "auto_bookmark", ""),

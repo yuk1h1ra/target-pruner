@@ -1,2 +1,3 @@
 Direct request sequence and delivery latency (ms): [(48, 28), (61, 13202)]
 Sessions (min sequence, max sequence, count): [(1, 86, 86)]
+Control then Burp extension unload/reload (sequence, delivery latency ms): [(90, 11), (94, 9318)]

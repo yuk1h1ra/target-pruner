@@ -1,1 +1,2 @@
 *-actual.csv -text whitespace=cr-at-eol
+*-snapshot.csv -text whitespace=cr-at-eol

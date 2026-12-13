@@ -28,6 +28,23 @@ Linux x86_64 の Docker で Burp Suite Community 2026.12.2、Firefox Developer E
 
 遅延発行の API 1 件は直後に押した別のボタンへ推定されたため、経路ツリーから手で直した。残る誤りは両ブラウザーとも SPA のポーリング 3 件。2 本の同時・同一 URL はどちらも要確認だった。Chrome の初回試行でループバックへのページ内 fetch が取得されなかったため、両ブラウザーで別タブへの直接ナビゲーションを使って、片方だけに見える応答を検証した。[Firefox 採点](m7/firefox-scores.log)・[Chromium 採点](m7/chromium-scores.log)・[Firefox の計時](m7/firefox-edit.log)・[Chromium の計時](m7/chromium-edit.log)
 
+### ポーリングの誤確定の原因と修正
+
+上の指標は修正前の Burp 拡張で記録した値。カート画面ではクリックから 2 ms 後に画面切り替え API、1,002 ms・2,004 ms・3,003 ms 後にポーリング 3 件が出た（Firefox の生イベント）。
+
+- **原因 1（実装の逸脱。修正済み）**: 詳細設計 §8.3 の手順 4 は、ナビゲーションで「新しい画面を読み込む間」（`onCommitted` から `onCompleted` まで、最大 10 秒）の通信だけを操作に結び付ける。実装は SPA の `historyStateUpdated` も読み込み開始として扱った。SPA には `onCompleted` がないため、画面切り替え後の 10 秒間はすべての通信がクリックに確定した。3 件目のポーリングは操作の窓 3,000 ms の外だったが、これによって確定していた。`historyStateUpdated` では読み込みの期間を開始しないように修正し、単体テストを追加した。経路の木の作り方は変えていない。
+- **原因 2（設計の範囲。未対応）**: 1・2 件目のポーリングは、操作の窓の中に操作が 1 つだけあるため、手順 3 で確定する。時刻だけでは「クリックの処理が 1 秒後に出した API」（例: 遅延 API）と区別できない。誤確定を 0 にするには判定規則を変える必要があるため、オーナーへの確認事項にした。
+
+手動修正後の両案件を、修正前と修正後の JAR で生イベントから再処理して採点した。変化はポーリングの 3 件目だけだった。M5 の測定案件（78 件）も再処理し、全指標が変わらないことを確かめた。[再処理の採点](m7/spa-replay.log)
+
+| 条件（操作の窓） | Firefox 誤確定 | Firefox 要確認 | Chromium 誤確定 | Chromium 要確認 | M5 の誤確定（画面共通） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 修正前（3,000 ms） | 3 | 5 / 17 | 3 | 5 / 17 | 0 |
+| 修正後（3,000 ms） | 2 | 6 / 17 | 2 | 6 / 17 | 0 |
+| 修正後（800 ms、参考） | 0 | 8 / 17 | 0 | 8 / 17 | 6 |
+
+再処理した案件は遅延 API の手動修正を含むため、要確認は手動修正前の採点より 1 件少ない。修正前の採点に当てはめると、修正後は誤確定 2 / 17、要確認 7 / 17（41.2%）になる。操作の窓を 800 ms に縮めると M7 の誤確定は 0 になるが、M5 で遅延 API 6 件が直後の別ボタンに確定するため、しきい値の変更だけでは誤確定 0 にならない。
+
 手動修正後、両ブラウザーで `/shop/delay/2` を Product APIs の先頭にドラッグし、経路順から 10 行を CSV に保存した。実出力は両ブラウザーでバイト単位で一致し、UTF-8 BOM と CRLF があった。正解との差はポーリングの代表行の備考 1 セルで、期待した「遷移要確認」が空欄だった。手動経路、再採番、重複の代表、直通行の除外は正解と一致した。[正解表](../testbed/answers/m7-export.csv)・[Firefox の CSV](m7/firefox-actual.csv)・[Chromium の CSV](m7/chromium-actual.csv)・[Firefox の差分](m7/firefox-csv-diff.log)・[Chromium の差分](m7/chromium-csv-diff.log)
 
 ## 検証計画 §7 の確認
@@ -36,14 +53,14 @@ Linux x86_64 の Docker で Burp Suite Community 2026.12.2、Firefox Developer E
 | --- | --- |
 | 同じ通信の判定 | M3 の固定 38 件を別案件へ再生した。取得漏れ、選定の過不足、過誤結合、重複の見落としは各 0 件だった。[正解表](../testbed/answers/same-request.csv)・[採点](m7/dedup-scores.log) |
 | 取得番号・表示順・手動順 | Firefox の経路ツリーでは取得 #3 を #2 の上に移動し、一覧を # 昇順にすると #2、#3 の順になる。CSV の順序と No. は手動順に従った。[手動順](m7/firefox-manual-order.png)・[取得順](m7/firefox-capture-order.png) |
-| 永続 ID | Burp を通常終了して再開し、Chromium の案件 28 行の UUID、取得番号、要求・応答の BLOB、手動順と経路の上書きを比較した。すべて一致した。[再起動の照合](m7/chromium-restart.log) |
-| 遅い応答と編集 | 応答が空の間に経路を手動編集した。8,004 ms 後に応答が保存され、手動経路は同じ値だった。[SQLite の照合](m7/late-response.log) |
-| 保存失敗 | SQLite の書き込みロック中は未保存 2 件を表示し、ロック解除後に要求と応答を保存した。書き込み途中でプロセスを終了した後の WAL 復旧は Maven の既存試験で再確認した。[保存失敗画面](m7/save-failure.png)・[再試行](m7/save-retry.log)・[Maven](m7/maven-verify.log) |
-| 出力スナップショット | Chromium 案件で 10 行のプレビューを開いてから選定対象の要求を送った。開いたまま保存した CSV は 10 行で、「最新にする」の後にプレビューが 11 行になった。[保存した CSV](m7/chromium-actual.csv)・[更新後のプレビュー](m7/chromium-preview-refreshed.png) |
+| 永続 ID | Burp を通常終了して再開し、案件の全行の UUID、取得番号、要求・応答の BLOB、手動順、選定、備考、経路の上書きを比較した。Chromium の 28 行、Firefox の 27 行がすべて一致した。[Chromium の照合](m7/chromium-restart.log)・[Firefox の照合](m7/firefox-restart.log)・[Firefox の再開画面](m7/firefox-restart.png) |
+| 遅い応答と編集 | 8 秒遅れる API をブラウザーから送り、応答が空の間に経路を手動編集した。Firefox は 8,004 ms 後、Chromium は 8,012 ms 後に応答が保存され、手動経路は同じ値だった。[Firefox の照合](m7/late-response.log)・[Chromium の照合](m7/chromium-late-response.log)・[Chromium の編集時の画面](m7/chromium-late-response.png) |
+| 保存失敗 | SQLite の書き込みロック中に両ブラウザーから要求を送った。どちらも未保存 2 件を表示し、ロック解除後に要求と応答を保存した。書き込み途中でプロセスを終了した後の WAL 復旧は Maven の既存試験で再確認した。[Firefox の画面](m7/save-failure.png)・[Firefox の再試行](m7/save-retry.log)・[Chromium の画面](m7/chromium-save-failure.png)・[Chromium の再試行](m7/chromium-save-retry.log)・[Maven](m7/maven-verify.log) |
+| 出力スナップショット | プレビューを開いてから、選定対象の要求をブラウザーから送った。Chromium 案件は開いたまま保存した CSV が 10 行で、「最新にする」の後にプレビューが 11 行になった。Firefox 案件は 12 行の CSV を保存し、更新後に送った POST を含む 13 行になった。[Chromium の CSV](m7/chromium-actual.csv)・[Chromium の更新後](m7/chromium-preview-refreshed.png)・[Firefox の CSV](m7/firefox-snapshot.csv)・[Firefox の更新後](m7/firefox-preview-refreshed.png) |
 | Excel 貼り付け | Excel を使う Windows・macOS の確認はオーナーが実施する。CSV と HTML クリップボードの単体試験を再実行した。[手順書](m7-owner-checklist.md)・[Maven](m7/maven-verify.log) |
-| 並行、遅延、自動更新、SSO、SPA、片方のみ、再接続 | 両ブラウザーで実機採点した。Chromium は Burp 再起動後に再接続した。Firefox は案件を閉じた間の直通要求をキューに残し、ブラウザー拡張の無効化・再有効化と案件の再開後に同じ連番で送った。[Chromium 採点](m7/chromium-scores.log)・[Firefox 採点](m7/firefox-scores.log)・[Firefox の再送](m7/firefox-reconnect.log) |
+| 並行、遅延、自動更新、SSO、SPA、片方のみ、再接続 | 両ブラウザーで実機採点した。Chromium は Burp 再起動後に再接続し、案件を閉じた間の直通要求を拡張の再読み込みと Chromium 終了・再起動後に元のセッションで送った。新しい要求は新しいセッションで記録した。Firefox は案件を閉じた間と Burp 拡張をアンロードした間の直通要求を、再開後に送った。前者では Firefox 拡張の無効化・再有効化も行った。後者の連番 94 は、アドレスバーに URL を 2 回続けて入力した要求だった。[Chromium 採点](m7/chromium-scores.log)・[Firefox 採点](m7/firefox-scores.log)・[Chromium の再送](m7/chromium-reconnect.log)・[Firefox の再送](m7/firefox-reconnect.log) |
 
-Java 35 件、ブラウザー拡張の Node テスト 3 件が成功した。[Maven](m7/maven-verify.log)・[Node](m7/recorder-unit.log)
+Java 36 件、ブラウザー拡張の Node テスト 3 件が成功した。[Maven](m7/maven-verify.log)・[Node](m7/recorder-unit.log)
 
 ## 課題
 
@@ -51,17 +68,21 @@ Java 35 件、ブラウザー拡張の Node テスト 3 件が成功した。[Ma
 
 - Chrome の MV3 用マニフェスト、非同期メッセージの応答、再送アラーム、Chrome 拡張 Origin のペアリング、および展開済み拡張の導入手順を追加した。
 - Chromium でも片方だけの観測を再現できるよう、M7 の模擬ショップではループバックの API を別タブで直接開く。
+- SPA の画面切り替えを読み込み中のナビゲーションとして扱い、10 秒間の通信をクリックに確定していた実装を、詳細設計 §8.3 の手順 4 に合わせて修正した。ポーリングの誤確定は各ブラウザー 3 件から 2 件になった。
+- Burp 再起動、遅い応答と編集、保存失敗、出力スナップショットを、Firefox と Chromium の両方の案件で確認した。
 
 ### 残件
 
-- SPA 切り替え後の自動通信をクリック由来に確定する事例が両ブラウザーで 3 件ずつあった。直後にクリックした操作へ遅延 API を仮帰属する問題も各 1 件あった。
+- 操作の窓の中で始まるポーリング（M7 では 1・2 件目）は、まだクリックに確定する。判定規則を変える必要がある（下の確認事項）。直後にクリックした操作へ遅延 API を仮帰属する問題も各 1 件あり、要確認として残る。
+- 模擬ショップの M7 のポーリング間隔は 1 秒で、詳細設計 §14.2 の 5 秒と違う。5 秒間隔なら、修正後の規則では最初のポーリングから操作の窓の外になる。
 - Chrome の 30 秒アラームと Burp の既定の未接続判定 30 秒が近いため、無操作時の接続表示はアラームの遅れに影響される。
-- Microsoft Excel と Windows・macOS 上の案件ファイルをオーナーが確認する。
+- ブラウザー拡張は、トークンが違う案件から 401 を受けると送信を止める。Burp で別のブラウザーの案件を開いた後に元の案件を開き直しても、Firefox は 40 秒以上「未接続」のままだった。再開には拡張の無効化・再有効化か再ペアリングが要る。
+- Microsoft Excel と Windows・macOS 上の案件ファイル、および Windows・macOS の Chrome への導入をオーナーが確認する。
 
 ## オーナーへの確認事項
 
-- SPA の初回ロード API を維持しつつ、画面更新のポーリングを「画面に属する要確認」に切り替える条件を設計しますか？
+- 同じタブで操作を挟まずに同じ重複キーの通信が 2 回以上続いたら、その全件を「繰り返しの通信（自動更新の可能性）」の要確認にする規則を、詳細設計 §8.3・§8.4 に足しますか？
 - Chrome の無操作時に接続表示を安定させるため、ブラウザー別の未接続判定時間を設けますか？
-- 詳細設計 §9.3 に、ペアリング対象として Chrome 拡張の Origin 形式を追記しますか？
+- 詳細設計 §9.3 に、ペアリング対象として Chrome 拡張の Origin 形式（`chrome-extension://<ID>`）を追記しますか？
 
-M5 の測定では通信窓を縮めた条件でポーリング 4 件が誤確定し、別の操作がない条件で起点を切る案が残った。M7 ではクエリで識別できる 3 件のポーリングすべてが現行窓でも確定した。SPA 遷移イベントだけでは直後の取得と自動更新を区別できないため、次の変更の評価では初回ロード・遅延発行・定期通信を別々に採点する。設計と判定規則の前後比較は未実施。[M5 の測定](m5-measure-results.md#変更案と見込み)
+1 件目の規則を足した場合、M7 のポーリング 1・2 件目は要確認になり、誤確定は両ブラウザーとも 0 件になる見込み。同一 URL の並行 2 件はすでに要確認のため変わらない。M5 のポーリングもすでに「同じ通信が複数」の要確認のため変わらない見込み。いずれも規則を実装しての測定は未実施。代わりに操作の窓を縮める案は、上の表のとおり M5 で誤確定が増える。[M5 の測定](m5-measure-results.md#変更案と見込み)

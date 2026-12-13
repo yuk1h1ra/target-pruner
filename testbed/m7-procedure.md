@@ -35,3 +35,32 @@ docker exec target-pruner-m7 python3 /work/testbed/score/m5.py \
 docker exec target-pruner-m7 python3 /work/testbed/score/m7-export.py \
   /work/target/m7/chromium-actual.csv
 ```
+
+## Burp 側の試験
+
+- 再起動: 閉じた案件を `python3` の `sqlite3` の `backup()` で別ファイルに複製し、Burp を終了・起動して Target scope を設定し直し、同じ案件を開いてから閉じる。`docker exec target-pruner-m7 python3 /work/testbed/score/m7-restart.py <複製> <案件>` で全行の ID・取得番号・原文・手動順・選定・備考・上書きを比べる。
+- 遅い応答と編集: 一覧の「URL・備考」に `manual=` を入れておき、ショップのタブから `fetch('/shop/delay/8?manual=<名前>')` を実行する。行が出たら選び、「経路を手で直す」で `TOP > Manual delay` にする。編集直後と 8 秒後に `exchange` の `transitionOverride` と `respondedAt - requestedAt` を読む。
+- 保存失敗: 開いている案件に `BEGIN EXCLUSIVE` で 25 秒間ロックをかけ、その間にショップのタブから `/shop/save-retry?q=<名前>` を要求する。赤い帯の未保存件数を確かめ、ロック解除後に行と応答が保存されたことを読む。
+- 出力スナップショット: 「出力…」のプレビューを開いたまま、ショップのタブから選定対象の要求（例: `POST /shop/snapshot`）を送る。「CSV に保存…」の後に「最新にする」を押し、CSV とプレビューの件数を比べる。
+
+ショップのタブでのスクリプト実行には、Firefox では Marionette（`testbed/measure/drive.py` の `Firefox`）の `WebDriver:ExecuteAsyncScript`、Chromium ではリモートデバッグポート 9223 の `Runtime.evaluate` を使った。
+
+## ポーリングの判定の再処理
+
+案件を `backup()` で複製し、同じ複製に判定の版の違う JAR を当てて、生イベントから経路と確度を作り直す。末尾の数値を付けると、操作の窓（ミリ秒）を変えて再処理する。
+
+```sh
+docker exec target-pruner-m7 javac -cp /work/target/target-pruner-0.1.jar -d /work/target/m7/replay/cls /work/testbed/score/M7Replay.java
+docker exec target-pruner-m7 java -cp /work/target/m7/replay/cls:/work/target/target-pruner-0.1.jar \
+  targetpruner.store.M7Replay /work/target/m7/replay/firefox.tpcase
+docker exec target-pruner-m7 python3 /work/testbed/score/m5.py /work/target/m7/replay/firefox.tpcase \
+  --answers /work/testbed/answers/m7-click-origin.csv
+```
+
+M5 の測定案件は [M5 の手順](procedure.md#m5-の操作数を増やした測定) の `Replay` で同じ JAR を使って再処理する。
+
+再送を単独で確かめるときは、案件を閉じるか Burp 拡張をアンロードし、ブラウザーで `http://127.0.0.1:8090/shop/direct?id=restart` を開く。ブラウザー拡張を再読み込みして同じ案件を再開し、直通要求が届くことを確認する。受信待ちの確認には、設定画面の「待機中のイベント」と案件の `browser_event` にある要求の時刻・連番を使う。
+
+## Chromium API プローブ
+
+`python3 /work/testbed/m7-probe/server.py` を Burp 側の Docker コンテナで実行する。同じネットワーク名前空間の Chromium をプロキシ指定なしで起動し、`--host-resolver-rules=MAP shop.mock 127.0.0.1` でプローブのホスト名を割り当てる。使い捨てプロファイルに `/work/testbed/m7-probe` を展開済み拡張として読み込む。`http://shop.mock:18090/` を開くと、フォーム送信、JSON 送信、履歴更新のイベントが `127.0.0.1:17322` のログに出る。30 秒周期のアラームも同じログで確認できる。

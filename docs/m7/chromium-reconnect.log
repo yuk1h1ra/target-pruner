@@ -1,0 +1,3 @@
+Queued before extension reload and Chromium restart (sequence, delivery latency ms): (89, 37928)
+Fresh request uses a different session (sequence, association): 3 BOTH
+Sessions (min sequence, max sequence, count): [(1, 94, 94), (1, 8, 8)]

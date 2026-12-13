@@ -2,6 +2,14 @@
 
 Windows と macOS でそれぞれ確認する。Burp Suite Community、M7 の JAR、デスクトップ版 Microsoft Excel、書き込み可能なローカルフォルダーを用意する。
 
+## Chrome の記録拡張
+
+Linux の Chromium 131 でだけ確認したため、Windows と macOS の Google Chrome で確認する。
+
+1. [README](../README.md#chrome-で経路を記録する) の手順で、展開済み拡張を読み込む。カードにエラーが出ず、service worker が表示されれば OK。
+2. Burp の案件とペアリングし、Target Pruner の下端に「ブラウザー連携 接続中」が出ることを確認する。対象サイトでボタンを 1 つ押し、経路ツリーにボタン名の操作と通信が並べば OK。
+3. Chrome を終了して起動し直す。拡張とペアリングが残り、操作を記録できれば OK。
+
 ## Burp と案件ファイル
 
 1. Burp の一時プロジェクトで JAR を読み込む。Target Pruner タブで新しい `.tpcase` を作り、検証用のサイトを Target scope に登録する。Firefox または Chrome をペアリングし、サイトを操作する。

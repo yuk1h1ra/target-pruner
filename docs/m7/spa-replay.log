@@ -1,0 +1,42 @@
+== firefox-before
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 8 row  14 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+wrong_route=4 wrongly_confirmed=3 needs_review=5/17 (29.4%)
+== firefox-after
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 8 row  14 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+wrong_route=3 wrongly_confirmed=2 needs_review=6/17 (35.3%)
+== firefox-w800
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 8 row  14 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override='TOP > Cart view > Delayed API'
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== chromium-before
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 8 row  17 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+wrong_route=4 wrongly_confirmed=3 needs_review=5/17 (29.4%)
+== chromium-after
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 8 row  17 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+wrong_route=3 wrongly_confirmed=2 needs_review=6/17 (35.3%)
+== chromium-w800
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 8 row  17 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override='TOP > Cart view > Delayed API'
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== m5-measure-before
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+== m5-measure-after
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+== m5-measure-w800
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 23, "unmatched": 0, "wrong_confirmed": 36, "wrong_confirmed_normalized": 6, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}

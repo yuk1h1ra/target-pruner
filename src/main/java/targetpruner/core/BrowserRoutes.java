@@ -277,9 +277,12 @@ public final class BrowserRoutes {
             if (e.time - request.event.time <= navigationMax) request.attribution = attribution;
         }
         state.main.clear();
-        state.navigation = current;
-        state.navigationReason = reason;
-        state.navigationTime = e.time;
+        // A history update loads no document, so it opens no loading window (detailed design §8.3 step 4).
+        if (!"historyStateUpdated".equals(e.event)) {
+            state.navigation = current;
+            state.navigationReason = reason;
+            state.navigationTime = e.time;
+        }
         if (back || reset || type.equals("reload")) state.actions.clear();
     }
 }
