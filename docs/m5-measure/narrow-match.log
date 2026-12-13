@@ -1,0 +1,3 @@
+expected=78 captured=78 review_ratio=32.05% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 4, "missing_browser": 0, "missing_observer": 0, "review": 25, "unmatched": 0, "wrong_confirmed": 34, "wrong_confirmed_normalized": 4, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 12, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}

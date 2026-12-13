@@ -1,0 +1,229 @@
+{"kind": "server", "id": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/", "referer": "", "time": 1797140966958}
+{"kind": "browser", "id": 1, "requestId": "47", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/"}
+{"kind": "server", "id": 2, "method": "POST", "url": "http://shop.mock:8090/shop/measure/orders", "referer": "http://shop.mock:8090/shop/measure/", "time": 1797140970248}
+{"kind": "browser", "id": 2, "requestId": "52", "tabId": 1, "method": "POST", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 3, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders", "referer": "http://shop.mock:8090/shop/measure/", "time": 1797140970265}
+{"kind": "browser", "id": 3, "requestId": "52", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 4, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/1", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797140973511}
+{"kind": "browser", "id": 4, "requestId": "59", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/1"}
+{"kind": "server", "id": 5, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/summary", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140976748}
+{"kind": "server", "id": 6, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/prices", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140976748}
+{"kind": "server", "id": 7, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/stock", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140976749}
+{"kind": "origin", "id": 5, "route": "TOP > Sign in > Order 1 > Load details"}
+{"kind": "browser", "id": 5, "requestId": "64", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/summary"}
+{"kind": "origin", "id": 7, "route": "TOP > Sign in > Order 1 > Load details"}
+{"kind": "origin", "id": 6, "route": "TOP > Sign in > Order 1 > Load details"}
+{"kind": "browser", "id": 7, "requestId": "66", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/stock"}
+{"kind": "browser", "id": 6, "requestId": "65", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/prices"}
+{"kind": "server", "id": 8, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140980005}
+{"kind": "origin", "id": 8, "route": "TOP > Sign in > Order 1 > Replace order"}
+{"kind": "browser", "id": 8, "requestId": "76", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state"}
+{"kind": "server", "id": 9, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140983263}
+{"kind": "origin", "id": 9, "route": "TOP > Sign in > Order 1 > Edit status"}
+{"kind": "browser", "id": 9, "requestId": "81", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state"}
+{"kind": "server", "id": 10, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140986531}
+{"kind": "origin", "id": 10, "route": "TOP > Sign in > Order 1 > Remove order"}
+{"kind": "browser", "id": 10, "requestId": "86", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/1/state"}
+{"kind": "server", "id": 11, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/twin", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140989785}
+{"kind": "server", "id": 12, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/twin", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140989786}
+{"kind": "origin", "id": 12, "route": "TOP > Sign in > Order 1 > Parallel twins"}
+{"kind": "origin", "id": 11, "route": "TOP > Sign in > Order 1 > Parallel twins"}
+{"kind": "browser", "id": 12, "requestId": "93", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/twin"}
+{"kind": "browser", "id": 11, "requestId": "92", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/twin"}
+{"kind": "server", "id": 13, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/check", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140993405}
+{"kind": "origin", "id": 13, "route": "TOP > Sign in > Order 1 > Quick check"}
+{"kind": "browser", "id": 13, "requestId": "102", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/check"}
+{"kind": "server", "id": 14, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/refresh", "referer": "http://shop.mock:8090/shop/measure/item/1", "time": 1797140993899}
+{"kind": "origin", "id": 14, "route": "TOP > Sign in > Order 1 > Refresh later"}
+{"kind": "browser", "id": 14, "requestId": "107", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/1/refresh"}
+{"kind": "browser", "id": 3, "requestId": "113", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 15, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/2", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797140999896}
+{"kind": "browser", "id": 15, "requestId": "117", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/2"}
+{"kind": "server", "id": 16, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/summary", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141003133}
+{"kind": "server", "id": 17, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/prices", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141003136}
+{"kind": "server", "id": 18, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/stock", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141003137}
+{"kind": "browser", "id": 16, "requestId": "122", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/summary"}
+{"kind": "origin", "id": 16, "route": "TOP > Sign in > Order 2 > Load details"}
+{"kind": "origin", "id": 17, "route": "TOP > Sign in > Order 2 > Load details"}
+{"kind": "origin", "id": 18, "route": "TOP > Sign in > Order 2 > Load details"}
+{"kind": "browser", "id": 17, "requestId": "123", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/prices"}
+{"kind": "browser", "id": 18, "requestId": "124", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/stock"}
+{"kind": "server", "id": 19, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141006383}
+{"kind": "browser", "id": 19, "requestId": "134", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state"}
+{"kind": "origin", "id": 19, "route": "TOP > Sign in > Order 2 > Replace order"}
+{"kind": "server", "id": 20, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141009647}
+{"kind": "origin", "id": 20, "route": "TOP > Sign in > Order 2 > Edit status"}
+{"kind": "browser", "id": 20, "requestId": "139", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state"}
+{"kind": "server", "id": 21, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141012915}
+{"kind": "origin", "id": 21, "route": "TOP > Sign in > Order 2 > Remove order"}
+{"kind": "browser", "id": 21, "requestId": "144", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/2/state"}
+{"kind": "server", "id": 22, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/twin", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141016179}
+{"kind": "server", "id": 23, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/twin", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141016180}
+{"kind": "origin", "id": 23, "route": "TOP > Sign in > Order 2 > Parallel twins"}
+{"kind": "origin", "id": 22, "route": "TOP > Sign in > Order 2 > Parallel twins"}
+{"kind": "browser", "id": 23, "requestId": "151", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/twin"}
+{"kind": "browser", "id": 22, "requestId": "150", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/twin"}
+{"kind": "server", "id": 24, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/check", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141019801}
+{"kind": "origin", "id": 24, "route": "TOP > Sign in > Order 2 > Quick check"}
+{"kind": "browser", "id": 24, "requestId": "160", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/check"}
+{"kind": "server", "id": 25, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/refresh", "referer": "http://shop.mock:8090/shop/measure/item/2", "time": 1797141020291}
+{"kind": "origin", "id": 25, "route": "TOP > Sign in > Order 2 > Refresh later"}
+{"kind": "browser", "id": 25, "requestId": "165", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/2/refresh"}
+{"kind": "browser", "id": 3, "requestId": "171", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 26, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/3", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141026287}
+{"kind": "browser", "id": 26, "requestId": "175", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/3"}
+{"kind": "server", "id": 27, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/summary", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141029521}
+{"kind": "server", "id": 28, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/stock", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141029525}
+{"kind": "server", "id": 29, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/prices", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141029525}
+{"kind": "browser", "id": 27, "requestId": "180", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/summary"}
+{"kind": "origin", "id": 27, "route": "TOP > Sign in > Order 3 > Load details"}
+{"kind": "origin", "id": 28, "route": "TOP > Sign in > Order 3 > Load details"}
+{"kind": "origin", "id": 29, "route": "TOP > Sign in > Order 3 > Load details"}
+{"kind": "browser", "id": 28, "requestId": "182", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/stock"}
+{"kind": "browser", "id": 29, "requestId": "181", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/prices"}
+{"kind": "server", "id": 30, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141032768}
+{"kind": "origin", "id": 30, "route": "TOP > Sign in > Order 3 > Replace order"}
+{"kind": "browser", "id": 30, "requestId": "192", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state"}
+{"kind": "server", "id": 31, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141036029}
+{"kind": "origin", "id": 31, "route": "TOP > Sign in > Order 3 > Edit status"}
+{"kind": "browser", "id": 31, "requestId": "197", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state"}
+{"kind": "server", "id": 32, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141039304}
+{"kind": "origin", "id": 32, "route": "TOP > Sign in > Order 3 > Remove order"}
+{"kind": "browser", "id": 32, "requestId": "202", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/3/state"}
+{"kind": "server", "id": 33, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/twin", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141042565}
+{"kind": "server", "id": 34, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/twin", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141042565}
+{"kind": "origin", "id": 34, "route": "TOP > Sign in > Order 3 > Parallel twins"}
+{"kind": "browser", "id": 34, "requestId": "209", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/twin"}
+{"kind": "origin", "id": 33, "route": "TOP > Sign in > Order 3 > Parallel twins"}
+{"kind": "browser", "id": 33, "requestId": "208", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/twin"}
+{"kind": "server", "id": 35, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/check", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141046182}
+{"kind": "browser", "id": 35, "requestId": "218", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/check"}
+{"kind": "origin", "id": 35, "route": "TOP > Sign in > Order 3 > Quick check"}
+{"kind": "server", "id": 36, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/refresh", "referer": "http://shop.mock:8090/shop/measure/item/3", "time": 1797141046676}
+{"kind": "browser", "id": 36, "requestId": "224", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/3/refresh"}
+{"kind": "origin", "id": 36, "route": "TOP > Sign in > Order 3 > Refresh later"}
+{"kind": "browser", "id": 3, "requestId": "230", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 37, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/4", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141052676}
+{"kind": "browser", "id": 37, "requestId": "234", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/4"}
+{"kind": "server", "id": 38, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/summary", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141055913}
+{"kind": "server", "id": 39, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/stock", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141055914}
+{"kind": "server", "id": 40, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/prices", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141055914}
+{"kind": "origin", "id": 38, "route": "TOP > Sign in > Order 4 > Load details"}
+{"kind": "origin", "id": 39, "route": "TOP > Sign in > Order 4 > Load details"}
+{"kind": "origin", "id": 40, "route": "TOP > Sign in > Order 4 > Load details"}
+{"kind": "browser", "id": 38, "requestId": "239", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/summary"}
+{"kind": "browser", "id": 39, "requestId": "241", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/stock"}
+{"kind": "browser", "id": 40, "requestId": "240", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/prices"}
+{"kind": "server", "id": 41, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141059163}
+{"kind": "browser", "id": 41, "requestId": "251", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state"}
+{"kind": "origin", "id": 41, "route": "TOP > Sign in > Order 4 > Replace order"}
+{"kind": "server", "id": 42, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141062425}
+{"kind": "origin", "id": 42, "route": "TOP > Sign in > Order 4 > Edit status"}
+{"kind": "browser", "id": 42, "requestId": "256", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state"}
+{"kind": "server", "id": 43, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141065701}
+{"kind": "origin", "id": 43, "route": "TOP > Sign in > Order 4 > Remove order"}
+{"kind": "browser", "id": 43, "requestId": "261", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/4/state"}
+{"kind": "server", "id": 44, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/twin", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141068953}
+{"kind": "server", "id": 45, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/twin", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141068954}
+{"kind": "origin", "id": 45, "route": "TOP > Sign in > Order 4 > Parallel twins"}
+{"kind": "origin", "id": 44, "route": "TOP > Sign in > Order 4 > Parallel twins"}
+{"kind": "browser", "id": 45, "requestId": "268", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/twin"}
+{"kind": "browser", "id": 44, "requestId": "267", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/twin"}
+{"kind": "server", "id": 46, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/check", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141072573}
+{"kind": "origin", "id": 46, "route": "TOP > Sign in > Order 4 > Quick check"}
+{"kind": "browser", "id": 46, "requestId": "277", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/check"}
+{"kind": "server", "id": 47, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/refresh", "referer": "http://shop.mock:8090/shop/measure/item/4", "time": 1797141073064}
+{"kind": "origin", "id": 47, "route": "TOP > Sign in > Order 4 > Refresh later"}
+{"kind": "browser", "id": 47, "requestId": "283", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/4/refresh"}
+{"kind": "browser", "id": 3, "requestId": "289", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 48, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/5", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141079061}
+{"kind": "browser", "id": 48, "requestId": "293", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/5"}
+{"kind": "server", "id": 49, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/summary", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141082297}
+{"kind": "server", "id": 50, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/prices", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141082297}
+{"kind": "server", "id": 51, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/stock", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141082298}
+{"kind": "origin", "id": 49, "route": "TOP > Sign in > Order 5 > Load details"}
+{"kind": "browser", "id": 49, "requestId": "298", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/summary"}
+{"kind": "browser", "id": 50, "requestId": "299", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/prices"}
+{"kind": "origin", "id": 50, "route": "TOP > Sign in > Order 5 > Load details"}
+{"kind": "origin", "id": 51, "route": "TOP > Sign in > Order 5 > Load details"}
+{"kind": "browser", "id": 51, "requestId": "300", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/stock"}
+{"kind": "server", "id": 52, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141085549}
+{"kind": "origin", "id": 52, "route": "TOP > Sign in > Order 5 > Replace order"}
+{"kind": "browser", "id": 52, "requestId": "309", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state"}
+{"kind": "server", "id": 53, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141088806}
+{"kind": "origin", "id": 53, "route": "TOP > Sign in > Order 5 > Edit status"}
+{"kind": "browser", "id": 53, "requestId": "314", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state"}
+{"kind": "server", "id": 54, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141092078}
+{"kind": "origin", "id": 54, "route": "TOP > Sign in > Order 5 > Remove order"}
+{"kind": "browser", "id": 54, "requestId": "319", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/5/state"}
+{"kind": "server", "id": 55, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/twin", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141095338}
+{"kind": "server", "id": 56, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/twin", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141095339}
+{"kind": "origin", "id": 55, "route": "TOP > Sign in > Order 5 > Parallel twins"}
+{"kind": "origin", "id": 56, "route": "TOP > Sign in > Order 5 > Parallel twins"}
+{"kind": "browser", "id": 55, "requestId": "324", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/twin"}
+{"kind": "browser", "id": 56, "requestId": "325", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/twin"}
+{"kind": "server", "id": 57, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/check", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141098951}
+{"kind": "origin", "id": 57, "route": "TOP > Sign in > Order 5 > Quick check"}
+{"kind": "browser", "id": 57, "requestId": "334", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/check"}
+{"kind": "server", "id": 58, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/refresh", "referer": "http://shop.mock:8090/shop/measure/item/5", "time": 1797141099448}
+{"kind": "origin", "id": 58, "route": "TOP > Sign in > Order 5 > Refresh later"}
+{"kind": "browser", "id": 58, "requestId": "340", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/5/refresh"}
+{"kind": "browser", "id": 3, "requestId": "345", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 59, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/6", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141105434}
+{"kind": "browser", "id": 59, "requestId": "349", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/item/6"}
+{"kind": "server", "id": 60, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/summary", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141108670}
+{"kind": "server", "id": 61, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/stock", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141108671}
+{"kind": "server", "id": 62, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/prices", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141108671}
+{"kind": "origin", "id": 60, "route": "TOP > Sign in > Order 6 > Load details"}
+{"kind": "browser", "id": 60, "requestId": "354", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/summary"}
+{"kind": "origin", "id": 61, "route": "TOP > Sign in > Order 6 > Load details"}
+{"kind": "origin", "id": 62, "route": "TOP > Sign in > Order 6 > Load details"}
+{"kind": "browser", "id": 61, "requestId": "356", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/stock"}
+{"kind": "browser", "id": 62, "requestId": "355", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/prices"}
+{"kind": "server", "id": 63, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141111927}
+{"kind": "origin", "id": 63, "route": "TOP > Sign in > Order 6 > Replace order"}
+{"kind": "browser", "id": 63, "requestId": "366", "tabId": 1, "method": "PUT", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state"}
+{"kind": "server", "id": 64, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141115185}
+{"kind": "origin", "id": 64, "route": "TOP > Sign in > Order 6 > Edit status"}
+{"kind": "browser", "id": 64, "requestId": "371", "tabId": 1, "method": "PATCH", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state"}
+{"kind": "server", "id": 65, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141118456}
+{"kind": "origin", "id": 65, "route": "TOP > Sign in > Order 6 > Remove order"}
+{"kind": "browser", "id": 65, "requestId": "376", "tabId": 1, "method": "DELETE", "url": "http://shop.mock:8090/shop/measure/api/orders/6/state"}
+{"kind": "server", "id": 66, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/twin", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141121719}
+{"kind": "server", "id": 67, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/twin", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141121719}
+{"kind": "origin", "id": 66, "route": "TOP > Sign in > Order 6 > Parallel twins"}
+{"kind": "origin", "id": 67, "route": "TOP > Sign in > Order 6 > Parallel twins"}
+{"kind": "browser", "id": 66, "requestId": "383", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/twin"}
+{"kind": "browser", "id": 67, "requestId": "382", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/twin"}
+{"kind": "server", "id": 68, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/check", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141125331}
+{"kind": "origin", "id": 68, "route": "TOP > Sign in > Order 6 > Quick check"}
+{"kind": "browser", "id": 68, "requestId": "392", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/check"}
+{"kind": "server", "id": 69, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/refresh", "referer": "http://shop.mock:8090/shop/measure/item/6", "time": 1797141125828}
+{"kind": "origin", "id": 69, "route": "TOP > Sign in > Order 6 > Refresh later"}
+{"kind": "browser", "id": 69, "requestId": "397", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/orders/6/refresh"}
+{"kind": "browser", "id": 3, "requestId": "402", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 70, "method": "GET", "url": "http://shop.mock:8090/shop/measure/page/2", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141131813}
+{"kind": "browser", "id": 70, "requestId": "406", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/page/2"}
+{"kind": "browser", "id": 3, "requestId": "411", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/orders"}
+{"kind": "server", "id": 71, "method": "GET", "url": "http://shop.mock:8090/shop/measure/search?q=boots", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141138278}
+{"kind": "browser", "id": 71, "requestId": "415", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/search?q=boots"}
+{"kind": "server", "id": 72, "method": "GET", "url": "http://shop.mock:8090/shop/measure/account", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141144730}
+{"kind": "browser", "id": 72, "requestId": "424", "tabId": 2, "method": "GET", "url": "http://shop.mock:8090/shop/measure/account"}
+{"kind": "server", "id": 73, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/account/profile", "referer": "http://shop.mock:8090/shop/measure/account", "time": 1797141147946}
+{"kind": "origin", "id": 73, "route": "TOP > Sign in > Account tab > Account details"}
+{"kind": "browser", "id": 73, "requestId": "429", "tabId": 2, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/account/profile"}
+{"kind": "server", "id": 74, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/view", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141151220}
+{"kind": "origin", "id": 74, "route": "TOP > Sign in > Cart view"}
+{"kind": "browser", "id": 74, "requestId": "435", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/view"}
+{"kind": "server", "id": 75, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141152923}
+{"kind": "origin", "id": 75, "route": "TOP > Sign in > Cart view"}
+{"kind": "browser", "id": 75, "requestId": "439", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count"}
+{"kind": "server", "id": 76, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141154624}
+{"kind": "origin", "id": 76, "route": "TOP > Sign in > Cart view"}
+{"kind": "browser", "id": 76, "requestId": "445", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count"}
+{"kind": "server", "id": 77, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141156322}
+{"kind": "origin", "id": 77, "route": "TOP > Sign in > Cart view"}
+{"kind": "browser", "id": 77, "requestId": "451", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count"}
+{"kind": "server", "id": 78, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count", "referer": "http://shop.mock:8090/shop/measure/orders", "time": 1797141158018}
+{"kind": "origin", "id": 78, "route": "TOP > Sign in > Cart view"}
+{"kind": "browser", "id": 78, "requestId": "456", "tabId": 1, "method": "GET", "url": "http://shop.mock:8090/shop/measure/api/cart/count"}

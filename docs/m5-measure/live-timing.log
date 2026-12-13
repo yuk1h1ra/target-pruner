@@ -1,0 +1,2 @@
+browser_events=400 exchange_counts={'BOTH': 79, 'BROWSER': 66}
+shop_request_events=85 receipt_min_ms=3 receipt_p95_ms=30 receipt_max_ms=60
