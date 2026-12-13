@@ -1,0 +1,3 @@
+SQLite locked
+SQLite released
+PASS: capture #25 and response persisted after lock release

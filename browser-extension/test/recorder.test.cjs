@@ -15,7 +15,8 @@ const event = {addListener() {}};
 const events = new Proxy({}, {get: () => event});
 const background = load("background.js", {
   TextEncoder, crypto: webcrypto, Uint8Array, browser: {
-    webRequest: events, webNavigation: events, tabs: events, runtime: events, alarms: events, action: events
+    webRequest: events, webNavigation: events, tabs: events, runtime: events,
+    alarms: {onAlarm: event, async get() { return {name: "target-pruner-send"}; }}, action: events
   }
 });
 

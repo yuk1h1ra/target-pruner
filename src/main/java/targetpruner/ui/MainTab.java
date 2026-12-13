@@ -147,7 +147,7 @@ public final class MainTab extends JPanel {
             panel.add(token);
             var origin = new JTextField(credentials.origin() == null ? "未ペアリング" : credentials.origin());
             origin.setEditable(false);
-            panel.add(new JLabel("Firefox の Origin"));
+            panel.add(new JLabel("ブラウザー拡張の Origin"));
             panel.add(origin);
         }
         Object[] choices = credentials == null ? new Object[]{"ポートを保存", "閉じる"}

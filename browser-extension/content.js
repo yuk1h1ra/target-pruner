@@ -1,3 +1,4 @@
+const extensionApi = globalThis.browser ?? globalThis.chrome;
 const actionable = 'a,button,input[type="submit"],input[type="button"],input[type="image"],[role="button"],[role="link"],[role="menuitem"],[role="tab"],label,summary';
 const headings = "h1,h2,h3,h4,h5,h6,[role=heading],legend";
 const clean = value => (value ?? "").replace(/\s+/g, " ").trim();
@@ -35,7 +36,7 @@ function context(node, name) {
 }
 
 function record(kind, label, labelContext, timeStamp = Date.now()) {
-  void browser.runtime.sendMessage({type: "action", kind, label, labelContext, timeStamp, pageUrl: location.href})
+  void extensionApi.runtime.sendMessage({type: "action", kind, label, labelContext, timeStamp, pageUrl: location.href})
     .catch(() => {});
 }
 

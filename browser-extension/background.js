@@ -1,3 +1,5 @@
+const extensionApi = globalThis.browser ?? globalThis.chrome;
+const serviceWorker = typeof ServiceWorkerGlobalScope !== "undefined";
 const urls = {urls: ["http://*/*", "https://*/*"]};
 const queueLimit = 20000;
 const maxBatchBytes = 900 * 1024;
@@ -13,12 +15,12 @@ function inStorage(operation) {
 }
 
 async function state() {
-  const stored = (await browser.storage.local.get("recording")).recording;
+  const stored = (await extensionApi.storage.local.get("recording")).recording;
   return stored ?? {session: crypto.randomUUID(), next: 1, queue: []};
 }
 
 function save(recording) {
-  return browser.storage.local.set({recording});
+  return extensionApi.storage.local.set({recording});
 }
 
 function beginSession() {
@@ -27,12 +29,11 @@ function beginSession() {
     recording.session = crypto.randomUUID();
     recording.next = 1;
     await save(recording);
-    await browser.alarms.create(alarm, {periodInMinutes: 1 / 60});
-  });
+  }).then(send).catch(error => console.error("Target Pruner session", error));
 }
 
-browser.runtime.onStartup.addListener(beginSession);
-browser.runtime.onInstalled.addListener(beginSession);
+extensionApi.runtime.onStartup.addListener(beginSession);
+extensionApi.runtime.onInstalled.addListener(beginSession);
 
 function record(type, details, digest) {
   const time = Math.trunc(details.timeStamp ?? Date.now());
@@ -73,7 +74,7 @@ function discardOldest(recording) {
 }
 
 function excluded(url, port) {
-  return url.startsWith("http://127.0.0.1:" + port + "/") || url.startsWith(browser.runtime.getURL(""));
+  return url.startsWith("http://127.0.0.1:" + port + "/") || url.startsWith(extensionApi.runtime.getURL(""));
 }
 
 async function bodyDigest(body) {
@@ -95,13 +96,13 @@ async function bodyDigest(body) {
   return "sha256:" + hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
 }
 
-browser.webRequest.onBeforeRequest.addListener(d => {
+extensionApi.webRequest.onBeforeRequest.addListener(d => {
   const {requestBody, type, ...details} = d;
   record("request", {...details, requestType: type}, bodyDigest(requestBody).catch(() => undefined));
 }, urls, ["requestBody"]);
 
 for (const name of ["onCompleted", "onErrorOccurred", "onBeforeRedirect"]) {
-  browser.webRequest[name].addListener(({requestId, timeStamp, url, statusCode, fromCache, error}) =>
+  extensionApi.webRequest[name].addListener(({requestId, timeStamp, url, statusCode, fromCache, error}) =>
     record("requestDone", {requestId, timeStamp, url, statusCode, fromCache, error}), urls);
 }
 
@@ -109,24 +110,27 @@ for (const [name, event] of Object.entries({
   onCommitted: "committed", onHistoryStateUpdated: "historyStateUpdated",
   onReferenceFragmentUpdated: "historyStateUpdated", onCompleted: "completed"
 })) {
-  browser.webNavigation[name].addListener(d => {
+  extensionApi.webNavigation[name].addListener(d => {
     if (d.frameId === 0 && /^https?:/.test(d.url)) record("navigation", {...d, event});
   });
 }
-browser.webNavigation.onCreatedNavigationTarget.addListener(d => record("tabCreated", d));
-browser.tabs.onCreated.addListener(tab => record("tabCreated", {tabId: tab.id, openerTabId: tab.openerTabId}));
-browser.tabs.onRemoved.addListener(tabId => record("tabRemoved", {tabId}));
-browser.action.onClicked.addListener(() => browser.runtime.openOptionsPage());
-browser.runtime.onMessage.addListener((message, sender) => {
+extensionApi.webNavigation.onCreatedNavigationTarget.addListener(d => record("tabCreated", d));
+extensionApi.tabs.onCreated.addListener(tab => record("tabCreated", {tabId: tab.id, openerTabId: tab.openerTabId}));
+extensionApi.tabs.onRemoved.addListener(tabId => record("tabRemoved", {tabId}));
+extensionApi.action.onClicked.addListener(() => extensionApi.runtime.openOptionsPage());
+extensionApi.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.type === "action" && sender.tab) {
     const {kind, label, labelContext, pageUrl, timeStamp} = message;
     record("action", {kind, label, labelContext, pageUrl, timeStamp, tabId: sender.tab.id, frameId: sender.frameId});
   }
-  if (sender.url !== browser.runtime.getURL("options.html")) return undefined;
-  if (message.type === "settings") return inStorage(state).then(({port, token, problem, queue}) =>
+  if (sender.url !== extensionApi.runtime.getURL("options.html")) return undefined;
+  let reply;
+  if (message.type === "settings") reply = inStorage(state).then(({port, token, problem, queue}) =>
     ({port, token, problem, pending: queue.length}));
-  if (message.type === "pair") return configure(message);
-  return undefined;
+  if (message.type === "pair") reply = configure(message);
+  if (!reply) return undefined;
+  reply.then(respond, () => respond({problem: "拡張の保存領域を読み込めません。"}));
+  return true;
 });
 
 async function post(recording, endpoint, body) {
@@ -160,21 +164,30 @@ async function configure({port, token, discard}) {
       Object.assign(recording, {port, token, problem: "", retryAt: 0, retry: 0, lastSent: 0});
       await save(recording);
     });
-    await browser.action.setBadgeText({text: ""});
+    await extensionApi.action.setBadgeText({text: ""});
     void send();
     return {};
   } catch {
-    return {problem: "Burp の待ち受けと Firefox のプロキシー例外を確認してください。"};
+    return {problem: "Burp の待ち受けとブラウザーのプロキシー例外を確認してください。"};
   }
 }
 
-browser.alarms.onAlarm.addListener(({name}) => {
+extensionApi.alarms.onAlarm.addListener(({name}) => {
   if (name === alarm) void send();
 });
+
+async function ensureAlarm() {
+  if (!await extensionApi.alarms.get(alarm)) {
+    await extensionApi.alarms.create(alarm, {periodInMinutes: serviceWorker ? 0.5 : 1 / 60});
+  }
+}
+
+void ensureAlarm().catch(error => console.error("Target Pruner alarm", error));
 
 async function send() {
   if (sending) return;
   sending = true;
+  let more = false;
   try {
     const recording = await inStorage(state);
     if (!recording.token || recording.problem || recording.retryAt > Date.now()) return;
@@ -204,16 +217,21 @@ async function send() {
         current.lastSent = Date.now();
         current.retryAt = Date.now() + (events.length && ack.ackSeq < events[0].seq ? 1000 : 0);
         current.retry = 0;
+        more = current.queue.length > 0 && (!events.length || ack.ackSeq >= events[0].seq);
       } else if ([400, 401, 403, 415, 421, 426].includes(response?.status)) {
         current.problem = "Burp のトークン、ペアリング、ポート、拡張の版を確認してください（HTTP " + response.status + "）。";
-        await browser.action.setBadgeText({text: "!"});
+        await extensionApi.action.setBadgeText({text: "!"});
       } else {
         current.retry = Math.min(30000, (current.retry || 500) * 2);
         current.retryAt = Date.now() + current.retry;
       }
       await save(current);
     });
+  } catch (error) {
+    more = false;
+    console.error("Target Pruner send", error);
   } finally {
     sending = false;
   }
+  if (more) void send();
 }

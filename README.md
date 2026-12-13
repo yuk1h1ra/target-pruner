@@ -1,6 +1,6 @@
 # Target Pruner
 
-Burp Suite の拡張です。Proxy を通った HTTP 通信を案件ファイルに保存し、Firefox Developer Edition の操作記録から経路ツリーを作ります。
+Burp Suite の拡張です。Proxy を通った HTTP 通信を案件ファイルに保存し、Firefox Developer Edition または Chrome の操作記録から経路ツリーを作ります。
 
 1. Extensions → Installed で配布 JAR を読み込みます。
 2. Burp の Target → Scope を設定します。範囲内の通信は要求と応答を、範囲外の通信は要求だけを保存します。
@@ -29,3 +29,13 @@ Burp Suite の拡張です。Proxy を通った HTTP 通信を案件ファイル
 受信口は既定で `127.0.0.1:17321` です。ポートが使用中なら「ブラウザー連携」で変更し、Firefox 側のポートも更新してください。別のプロファイルを使う場合は Burp で「ペアリングを解除」してから接続し直します。録画先の案件はトークンで切り替え、現在の案件の送信待ちがなくなってから次の案件に切り替えてください。
 
 M3・M4 の案件は開くときに移行し、移行前のファイルを `.tpcase.bak-v2` に保存します。
+
+## Chrome で経路を記録する
+
+1. Chrome 120 以降を使います。固定の場所にフォルダーを作り、`browser-extension/` から `background.js`、`content.js`、`options.html`、`options.js` をコピーします。`manifest.chrome.json` もコピーし、コピー先で `manifest.json` に改名します。
+2. 記録用の Chrome プロファイルで `chrome://extensions` を開き、「デベロッパー モード」をオンにします。「パッケージ化されていない拡張機能を読み込む」で手順 1 のフォルダーを選びます。同じプロファイルとフォルダーを使えば、再起動後も拡張とペアリング情報が残ります。更新時は同じフォルダーのファイルを置き換え、拡張カードの再読み込みを押してから記録対象のタブを再読み込みします。
+3. Chrome のプロキシ設定で Burp のリスナー（既定は `127.0.0.1:8080`）を使います。Chrome をコマンドラインから起動する場合は `--proxy-server=http://127.0.0.1:8080` を指定できます。記録の送信先 `127.0.0.1` は直接接続にします。HTTPS も記録する場合は Chrome が参照する信頼ストアに Burp の CA 証明書を設定します。
+4. Burp で案件を開き、「ブラウザー連携」のポートと案件トークンを Chrome の拡張メニューから開く設定に入力し、「ペアリング」を押します。Firefox で使った案件を切り替える場合は、Firefox 側の送信待ちを解消してから Burp で「ペアリングを解除」します。
+5. 対象のタブを開き直して操作を始め、「経路ツリー」で確認します。Chrome の再送アラームは 30 秒間隔で、ブラウザーの状態によって実行が遅れる場合があります。
+
+読み込み画面は [Chrome の公式手順](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) を参照してください。

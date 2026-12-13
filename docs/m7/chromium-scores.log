@@ -1,0 +1,20 @@
+# 1 row   1 GET http://shop.mock:8090/shop/ BOTH ESTIMATED 'TOP' reason='操作なし（自動の通信の可能性）' override=None
+# 2 row   5 GET http://shop.mock:8090/shop/products/41 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 3 row   6 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 3 row   7 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 4 row   8 GET http://sso.mock:8091/signin?app=shop BOTH CONFIRMED 'TOP > SSO tab' reason=None override=None
+# 5 row  10 GET http://sso.mock:8091/session?app=shop BOTH CONFIRMED 'TOP > SSO tab > SSO session' reason=None override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/view BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 7 row  19 GET http://127.0.0.1:8090/shop/direct?id=1 BROWSER CONFIRMED 'TOP > Cart view > Direct API' reason=None override=None
+# 8 row  17 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override=None
+# 8 row  16 GET http://shop.mock:8090/shop/now?from=button BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override=None
+# 9 row  18 GET http://shop.mock:8090/shop/burp-only?q=1 BURP NONE '' reason='ブラウザー未接続' override=None
+#10 row  29 GET http://shop.mock:8090/shop/reconnect?resume=1 BOTH CONFIRMED 'TOP > Cart view > Reconnect API' reason=None override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=4 wrongly_confirmed=3 needs_review=6/17 (35.3%)
+polling_rows=6 bridge_rows=0 bridge_browser_requests=0

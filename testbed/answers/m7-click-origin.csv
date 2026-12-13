@@ -1,0 +1,18 @@
+step,method,url,route,source
+1,GET,http://shop.mock:8090/shop/,TOP,BOTH
+2,GET,http://shop.mock:8090/shop/products/41,TOP > Product APIs,BOTH
+2,GET,http://shop.mock:8090/shop/delay/2,TOP > Product APIs,BOTH
+2,GET,http://shop.mock:8090/shop/delay/8,TOP > Product APIs,BOTH
+3,GET,http://shop.mock:8090/shop/twin?id=1,TOP > Parallel twins,BOTH
+3,GET,http://shop.mock:8090/shop/twin?id=1,TOP > Parallel twins,BOTH
+4,GET,http://sso.mock:8091/signin?app=shop,TOP > SSO tab,BOTH
+5,GET,http://sso.mock:8091/session?app=shop,TOP > SSO tab > SSO session,BOTH
+6,GET,http://shop.mock:8090/shop/cart/view,TOP > Cart view,BOTH
+6,GET,http://shop.mock:8090/shop/cart/count?poll=1,TOP > Cart view,AUTO
+6,GET,http://shop.mock:8090/shop/cart/count?poll=2,TOP > Cart view,AUTO
+6,GET,http://shop.mock:8090/shop/cart/count?poll=3,TOP > Cart view,AUTO
+7,GET,http://127.0.0.1:8090/shop/direct?id=1,TOP > Cart view > Direct API,BROWSER
+8,GET,http://shop.mock:8090/shop/late?from=timer,TOP > Cart view > Delayed API,BOTH
+8,GET,http://shop.mock:8090/shop/now?from=button,TOP > Cart view > Immediate API,BOTH
+9,GET,http://shop.mock:8090/shop/burp-only?q=1,,BURP
+10,GET,http://shop.mock:8090/shop/reconnect?resume=1,TOP > Cart view > Reconnect API,BOTH

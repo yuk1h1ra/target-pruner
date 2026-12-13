@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"M7 API Probe","version":"1.0","permissions":["webRequest","webNavigation","alarms"],"host_permissions":["http://*/*"],"background":{"service_worker":"worker.js"}}

@@ -1,0 +1,58 @@
+127.0.0.1 - - [13/Dec/2026 08:34:27] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST /form HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST /json HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"request","details":{"url":"http://shop.mock:18090/json","requestId":"2","initiator":"http://shop.mock:18090","raw":[8]}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"history","details":{"url":"http://shop.mock:18090/probe","tabId":820022678}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"request","details":{"url":"http://shop.mock:18090/form","requestId":"1","initiator":"http://shop.mock:18090","formData":{"id":["0007"]}}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"installed","details":{"id":"npdnkjppajogioelndjeejmibdhnkjmp"}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 08:34:27] "GET /favicon.ico HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"request","details":{"url":"http://shop.mock:18090/favicon.ico","requestId":"7","initiator":"http://shop.mock:18090"}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"completed","details":{"url":"http://shop.mock:18090/form","requestId":"1","statusCode":200,"fromCache":false}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"completed","details":{"url":"http://shop.mock:18090/json","requestId":"2","statusCode":200,"fromCache":false}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"completed","details":{"url":"http://shop.mock:18090/favicon.ico","requestId":"7","statusCode":200,"fromCache":false}}
+127.0.0.1 - - [13/Dec/2026 08:34:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:34:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:35:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:35:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:36:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:36:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:37:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:37:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:38:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:38:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:39:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:39:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:40:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:40:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:41:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:41:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:42:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:42:57] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:43:27] "POST / HTTP/1.1" 200 -
+chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp {"event":"alarm","details":{"period":0.5}}
+127.0.0.1 - - [13/Dec/2026 08:43:57] "POST / HTTP/1.1" 200 -

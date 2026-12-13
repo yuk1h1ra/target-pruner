@@ -5,7 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 SSO = '--sso' in sys.argv
-M5 = '--m5' in sys.argv
+M7 = '--m7' in sys.argv
+M5 = '--m5' in sys.argv or M7
 PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/X2cAAAAASUVORK5CYII=')
 HOME = '''<!doctype html><html lang="ja"><meta charset="utf-8"><title>Mock Shop</title>
 <h1>模擬ショップ</h1>
@@ -44,6 +45,22 @@ setInterval(() => fetch('/shop/cart/count'), 15000);
 
 def m5_page(path):
     if path == '/shop/':
+        if M7:
+            return M5_HOME.replace(b'<p><button id="direct">', b'''<p>
+<a href="http://sso.mock:8091/signin?app=shop" target="_blank" rel="opener">SSO tab</a>
+<button onclick="fetch('/shop/reconnect?resume=1')">Reconnect API</button>
+<button onclick="setTimeout(() => fetch('/shop/late?from=timer'), 1200)">Delayed API</button>
+<button onclick="fetch('/shop/now?from=button')">Immediate API</button></p>
+<p><button id="direct">''').replace(
+                b'<button id="direct">Direct API</button>',
+                b'<a id="direct" href="http://127.0.0.1:8090/shop/direct?id=1" target="_blank" rel="opener">Direct API</a>').replace(
+                b"direct.onclick = () => fetch('http://127.0.0.1:8090/shop/direct?id=1');", b'').replace(
+                b"fetch('/shop/cart/view');", b"""fetch('/shop/cart/view');
+  let count = 0;
+  const timer = setInterval(() => {
+    fetch('/shop/cart/count?poll=' + ++count);
+    if (count === 3) clearInterval(timer);
+  }, 1000);""").replace(b"setInterval(() => fetch('/shop/cart/count'), 15000);", b'')
         return M5_HOME
     if path == '/shop/account':
         return b'<h1>Account</h1><button onclick="fetch(\'/shop/account/data\')">Account data</button>'
@@ -69,6 +86,8 @@ class Shop(BaseHTTPRequestHandler):
             mime, body = 'image/png', PIXEL
         elif SSO:
             mime, body = 'text/html; charset=utf-8', b'<h1>Mock SSO</h1>'
+            if M7 and path == '/signin':
+                body += b"""<button onclick="fetch('/session?app=shop')">SSO session</button>"""
         else:
             mime, body = 'application/json', b'{"ok":true}'
         self.send_response(200)
