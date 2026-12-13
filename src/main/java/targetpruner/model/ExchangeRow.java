@@ -7,7 +7,7 @@ public record ExchangeRow(String id, long captureNo, long rank, String source, b
                           Integer status, Long length, String mime, boolean selected, String note,
                           String dupKey, Long group, boolean excluded, String confidence, String reason,
                           String transition, boolean reviewCleared, boolean responseOmitted, boolean staticFile,
-                          boolean preferred) implements RouteTree.Exchange {
+                          boolean preferred, boolean manualTransition) implements RouteTree.Exchange {
     public boolean needsReview() {
         return !reviewCleared && !"CONFIRMED".equals(confidence);
     }

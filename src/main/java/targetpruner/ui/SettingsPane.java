@@ -3,6 +3,7 @@ package targetpruner.ui;
 import com.google.gson.Gson;
 import targetpruner.core.Analysis;
 import targetpruner.core.Rules;
+import targetpruner.core.RecordingSetting;
 import targetpruner.store.CaseRows;
 import targetpruner.store.CaseWriter;
 
@@ -29,6 +30,8 @@ final class SettingsPane extends JPanel {
     private final JTextField json = field("JSON の動作キー");
     private final JTextField extensions = field("静的ファイルの拡張子");
     private final JTextField mime = field("静的ファイルの MIME");
+    private final java.util.Map<RecordingSetting, JTextField> timing = new java.util.EnumMap<>(RecordingSetting.class);
+    private java.util.Map<RecordingSetting, Integer> savedTiming = java.util.Map.of();
     private final DefaultTableModel overrides = new DefaultTableModel(new String[]{"種類", "ホスト", "適用範囲", "判定"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
@@ -41,6 +44,7 @@ final class SettingsPane extends JPanel {
     SettingsPane(CaseWriter writer) {
         super(new BorderLayout(0, 8));
         this.writer = writer;
+        for (var key : RecordingSetting.values()) timing.put(key, field(key.label + "（ミリ秒）"));
         setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         var settings = new JPanel(new BorderLayout());
         settings.add(new JLabel("一覧の設定値はカンマ区切りです"), BorderLayout.NORTH);
@@ -93,6 +97,10 @@ final class SettingsPane extends JPanel {
                 overrides.addRow(new Object[]{segment ? "パス段" : "パラメーター", key.host(), key.scopeKey(), decision});
             }
         }
+        if (session != current || !savedTiming.equals(snapshot.recordingSettings())) {
+            savedTiming = snapshot.recordingSettings();
+            timing.forEach((key, field) -> field.setText(savedTiming.get(key).toString()));
+        }
         session = current;
         analysis = snapshot.analysis();
         topUrl = snapshot.topUrl();
@@ -100,18 +108,34 @@ final class SettingsPane extends JPanel {
 
     private void save(boolean reselect, boolean rebuild) {
         String url = top.getText().strip();
-        if (!url.isEmpty()) {
+        if (!validTopUrl(url)) {
+            JOptionPane.showMessageDialog(this, "TOP には完全な HTTP または HTTPS URL を入力してください");
+            return;
+        }
+        var rules = new Rules(note.getText(), list(exact), list(prefix), list(extensions), list(mime), list(free), list(json));
+        var values = new java.util.EnumMap<RecordingSetting, Integer>(RecordingSetting.class);
+        for (var entry : timing.entrySet()) {
             try {
-                URI uri = URI.create(url);
-                if (uri.getHost() == null || !("https".equalsIgnoreCase(uri.getScheme())
-                        || "http".equalsIgnoreCase(uri.getScheme()))) throw new IllegalArgumentException();
-            } catch (IllegalArgumentException failure) {
-                JOptionPane.showMessageDialog(this, "TOP には完全な HTTP または HTTPS URL を入力してください");
+                int value = Integer.parseInt(entry.getValue().getText().strip());
+                if (value < 0 || value > RecordingSetting.MAX_MS) throw new NumberFormatException();
+                values.put(entry.getKey(), value);
+            } catch (NumberFormatException invalid) {
+                JOptionPane.showMessageDialog(this, entry.getKey().label + "は 0〜600000 ミリ秒で指定してください");
                 return;
             }
         }
-        var rules = new Rules(note.getText(), list(exact), list(prefix), list(extensions), list(mime), list(free), list(json));
-        writer.saveRules(session, rules, url, reselect, rebuild);
+        writer.saveRules(session, rules, url, reselect, rebuild, values);
+    }
+
+    static boolean validTopUrl(String url) {
+        if (url.isEmpty()) return true;
+        try {
+            URI uri = URI.create(url);
+            return uri.getHost() != null && ("https".equalsIgnoreCase(uri.getScheme())
+                    || "http".equalsIgnoreCase(uri.getScheme()));
+        } catch (IllegalArgumentException failure) {
+            return false;
+        }
     }
 
     private void addOverride() {

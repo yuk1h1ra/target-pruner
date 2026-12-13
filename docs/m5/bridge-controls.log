@@ -1,0 +1,6 @@
+paired 200 CORS=None
+host 421 CORS=None
+token 401 CORS=None
+origin 403 CORS=None
+pair other origin 403 CORS=None
+missing origin 403 CORS=None

@@ -15,7 +15,6 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
 import java.util.UUID;
@@ -23,7 +22,7 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 
 public final class CaseStore implements AutoCloseable {
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     private static final String APP_VERSION = "0.1";
     private final Connection db;
     private final Path path;
@@ -63,7 +62,8 @@ public final class CaseStore implements AutoCloseable {
                                 dupKey TEXT NOT NULL DEFAULT '', dupExcluded INTEGER NOT NULL DEFAULT 0,
                                 linkActionId TEXT, linkNodeId TEXT,
                                 linkConfidence TEXT NOT NULL DEFAULT 'NONE', linkReason TEXT,
-                                browserRequestId TEXT, transitionOverride TEXT,
+                                browserRequestId TEXT, transitionOverride TEXT, automaticRoute TEXT,
+                                matchDigest TEXT,
                                 reviewCleared INTEGER NOT NULL DEFAULT 0,
                                 editedFields TEXT NOT NULL DEFAULT '[]',
                                 selectedByPath INTEGER NOT NULL DEFAULT 0
@@ -71,6 +71,8 @@ public final class CaseStore implements AutoCloseable {
                             """);
                     sql.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
                     createAnalysisTables(sql);
+                    BrowserRecording.create(sql);
+                    sql.execute("CREATE INDEX exchange_requested_at ON exchange(requestedAt)");
                     sql.execute("PRAGMA user_version=" + VERSION);
                 }
                 try (PreparedStatement insert = db.prepareStatement(
@@ -83,7 +85,7 @@ public final class CaseStore implements AutoCloseable {
                     insert.setLong(4, now);
                     insert.setLong(5, now);
                     insert.setString(6, APP_VERSION);
-                    insert.setString(7, HexFormat.of().formatHex(token));
+                    insert.setString(7, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(token));
                     insert.executeUpdate();
                 }
             });
@@ -117,6 +119,7 @@ public final class CaseStore implements AutoCloseable {
             }
             configure(db);
             if (version == 1) store.migrateV1();
+            if (version <= 2) store.migrateV2();
             return store;
         } catch (IOException | SQLException | RuntimeException failure) {
             try {
@@ -155,17 +158,61 @@ public final class CaseStore implements AutoCloseable {
         return CaseAnalysis.load(db);
     }
 
+    private void migrateV2() throws IOException, SQLException {
+        Path backup = path.resolveSibling(path.getFileName() + ".bak-v2");
+        if (!Files.exists(backup)) copyTo(backup);
+        transaction(db, () -> {
+            if (!"2".equals(scalar(db, "PRAGMA user_version"))) return;
+            try (Statement sql = db.createStatement()) {
+                sql.execute("ALTER TABLE exchange ADD COLUMN automaticRoute TEXT");
+                sql.execute("ALTER TABLE exchange ADD COLUMN matchDigest TEXT");
+                BrowserRecording.create(sql);
+                sql.execute("CREATE INDEX exchange_requested_at ON exchange(requestedAt)");
+                sql.executeUpdate("UPDATE meta SET schemaVersion=3");
+                sql.execute("PRAGMA user_version=3");
+            }
+        });
+    }
+
+    void setPairing(String token, String origin) throws SQLException {
+        try (var sql = db.prepareStatement("UPDATE meta SET token=?, pairedOrigin=?")) {
+            sql.setString(1, token);
+            sql.setString(2, origin);
+            sql.executeUpdate();
+        }
+    }
+
+    BrowserRecording.Refresh record(targetpruner.capture.BrowserBridge.Batch batch, Analysis analysis,
+            long now, java.util.function.Predicate<String> scope) throws SQLException {
+        var receipt = new java.util.concurrent.atomic.AtomicReference<BrowserRecording.Refresh>();
+        transaction(db, () -> {
+            if (batch != null) BrowserRecording.insert(db, batch, now);
+            receipt.set(BrowserRecording.refresh(db, analysis, now, scope, batch == null ? "" : batch.browserSessionId()));
+        });
+        return receipt.get();
+    }
+
     public void saveAnalysis(Analysis analysis, boolean reselect, boolean rebuildKeys) throws SQLException {
         saveRules(analysis, null, reselect, rebuildKeys);
     }
 
     void saveRules(Analysis analysis, String topUrl, boolean reselect, boolean rebuildKeys) throws SQLException {
+        saveRules(analysis, topUrl, reselect, rebuildKeys, java.util.Map.of());
+    }
+
+    void saveRules(Analysis analysis, String topUrl, boolean reselect, boolean rebuildKeys,
+                   java.util.Map<targetpruner.core.RecordingSetting, Integer> recording) throws SQLException {
         transaction(db, () -> {
             boolean overridesChanged = !analysis().overrides().equals(analysis.overrides());
             CaseAnalysis.save(db, analysis);
             CaseAnalysis.recalculate(db, analysis, reselect, rebuildKeys || overridesChanged, false);
             if (topUrl != null) CaseRows.setting(db, "path.topUrl", topUrl);
+            for (var entry : recording.entrySet()) CaseRows.setting(db, entry.getKey().key, entry.getValue().toString());
         });
+    }
+
+    int recordingSetting(targetpruner.core.RecordingSetting key) throws SQLException {
+        return key.read(CaseRows.setting(db, key.key));
     }
 
     public List<OutputSelector.Row> representatives(boolean includeBrowserOnly) throws SQLException {
@@ -257,8 +304,8 @@ public final class CaseStore implements AutoCloseable {
             try (PreparedStatement request = db.prepareStatement("""
                     INSERT INTO exchange (id, captureNo, manualRank, inScope, host, port, secure,
                                           method, url, requestedAt, request, responseOmitted,
-                                          selected, note, selectedByPath, dupKey)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                          selected, note, selectedByPath, dupKey, matchDigest)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO NOTHING
                     """);
                  PreparedStatement response = db.prepareStatement("""
@@ -295,6 +342,7 @@ public final class CaseStore implements AutoCloseable {
                         request.setString(14, selection.note());
                         request.setBoolean(15, selection.selectedByPath());
                         request.setString(16, key);
+                        request.setString(17, targetpruner.core.RequestMatcher.digest(row));
                         if (request.executeUpdate() == 1) {
                             CaseAnalysis.registerGroup(db, key);
                             next++;

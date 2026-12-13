@@ -1,0 +1,15 @@
+step,method,url,route,source
+1,GET,http://shop.mock:8090/shop/,TOP,BOTH
+2,GET,http://shop.mock:8090/shop/products/41,TOP > Product APIs,BOTH
+2,GET,http://shop.mock:8090/shop/delay/2,TOP > Product APIs,BOTH
+2,GET,http://shop.mock:8090/shop/delay/8,TOP > Product APIs,BOTH
+3,GET,http://shop.mock:8090/shop/twin?id=1,TOP > Parallel twins,BOTH
+3,GET,http://shop.mock:8090/shop/twin?id=1,TOP > Parallel twins,BOTH
+4,GET,http://shop.mock:8090/shop/account,TOP > Account tab,BOTH
+5,GET,http://shop.mock:8090/shop/account/data,TOP > Account tab > Account data,BOTH
+6,GET,http://shop.mock:8090/shop/orders/41,TOP > Orders,BOTH
+8,GET,http://shop.mock:8090/shop/search?q=boots,TOP > Keyword（Enter）,BOTH
+9,GET,http://shop.mock:8090/shop/search?q=hat,TOP > （検索アイコン）,BOTH
+10,GET,http://shop.mock:8090/shop/cart/view,TOP > Cart view,BOTH
+11,GET,http://127.0.0.1:8090/shop/direct?id=1,TOP > Cart view > Direct API,BROWSER
+12,GET,http://shop.mock:8090/shop/mypage,TOP（/shop/mypage）,BOTH

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Target Pruner Recorder</title>
+<h1>Target Pruner Recorder</h1>
+<form autocomplete="off">
+  <p><label>Burp のポート <input name="port" type="number" min="1" max="65535" value="17321" required></label></p>
+  <p><label>案件トークン <input name="token" type="password" size="48" required></label></p>
+  <p><label><input name="discard" type="checkbox"> 案件を切り替えるときに前の案件の送信待ちを破棄する</label></p>
+  <button>ペアリング</button>
+</form>
+<p role="status" id="status"></p>
+<script src="options.js"></script>
+</html>
