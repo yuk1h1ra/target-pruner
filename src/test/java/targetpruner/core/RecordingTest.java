@@ -88,11 +88,30 @@ class RecordingTest {
                 request(11, 5200, -1, "/cart/count?poll=5", "xmlhttprequest"),
                 request(12, 5300, -1, "/cart/count?poll=6", "xmlhttprequest"));
         var observations = routes.observations();
-        var repeated = BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()));
+        var repeated = BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 100);
         var ids = observations.stream().map(obs -> obs.request().id()).toList();
         assertEquals(java.util.Set.of(ids.get(1), ids.get(2)), repeated);
         assertEquals(new BrowserRoutes.Link("TOP > Cart view", "CONFIRMED", null), observations.get(1).link());
         assertNull(observations.get(5).segment());
+    }
+
+    @Test
+    void treatsRequestsStartingTogetherAsOneBurstAndFlagsOnlyRepeatsAfterAPause() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Product APIs"),
+                request(3, 1001, 1, "/delay/2", "xmlhttprequest"),
+                request(4, 1001, 1, "/delay/8", "xmlhttprequest"),
+                request(5, 1101, 1, "/delay/9", "xmlhttprequest"),
+                action(6, 5000, 1, "/", "Twins then poll"),
+                request(7, 5001, 1, "/twin?id=1", "xmlhttprequest"),
+                request(8, 5002, 1, "/twin?id=1", "xmlhttprequest"),
+                request(9, 5102, 1, "/twin?id=2", "xmlhttprequest"));
+        var observations = routes.observations();
+        var ids = observations.stream().map(obs -> obs.request().id()).toList();
+        assertEquals(java.util.Set.of(), BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 100));
+        assertEquals(java.util.Set.copyOf(ids),
+                BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 99));
     }
 
     @Test

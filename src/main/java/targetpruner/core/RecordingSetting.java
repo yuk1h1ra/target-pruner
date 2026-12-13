@@ -6,6 +6,7 @@ public enum RecordingSetting {
     GRACE("match.graceMs", "照合の猶予", 10000),
     ACTION("attr.actionWindowMs", "操作の照合窓", 3000),
     NAVIGATION("attr.navigationMaxMs", "画面読み込みの上限", 10000),
+    REPEAT("attr.repeatGapMs", "同時とみなす開始の差", 100),
     OFFLINE("bridge.offlineAfterMs", "未接続と判断するまで", 30000);
 
     public static final int MAX_MS = 600_000;

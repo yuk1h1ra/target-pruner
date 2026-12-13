@@ -26,27 +26,27 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running targetpruner.capture.BrowserBridgeTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in targetpruner.capture.BrowserBridgeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in targetpruner.capture.BrowserBridgeTest
 [INFO] Running targetpruner.store.CaseRowsTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in targetpruner.store.CaseRowsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.266 s -- in targetpruner.store.CaseRowsTest
 [INFO] Running targetpruner.store.CaseStoreTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.510 s -- in targetpruner.store.CaseStoreTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.514 s -- in targetpruner.store.CaseStoreTest
 [INFO] Running targetpruner.store.BrowserRecordingTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in targetpruner.store.BrowserRecordingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in targetpruner.store.BrowserRecordingTest
 [INFO] Running targetpruner.export.ExportTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in targetpruner.export.ExportTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in targetpruner.export.ExportTest
 [INFO] Running targetpruner.TargetPrunerTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in targetpruner.TargetPrunerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in targetpruner.TargetPrunerTest
 [INFO] Running targetpruner.core.RecordingTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in targetpruner.core.RecordingTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in targetpruner.core.RecordingTest
 [INFO] Running targetpruner.core.AnalysisTest
 [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in targetpruner.core.AnalysisTest
 [INFO] Running targetpruner.core.RouteTreeTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in targetpruner.core.RouteTreeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in targetpruner.core.RouteTreeTest
 [INFO] 
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] 
 [INFO] --- jar:3.5.0:jar (default-jar) @ target-pruner ---
@@ -66,6 +66,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  7.639 s
-[INFO] Finished at: 2026-12-13T11:35:42Z
+[INFO] Total time:  7.604 s
+[INFO] Finished at: 2026-12-13T11:39:34Z
 [INFO] ------------------------------------------------------------------------

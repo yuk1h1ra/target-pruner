@@ -125,18 +125,28 @@ public final class BrowserRoutes {
     }
 
     /**
-     * Ids of the requests whose duplicate key occurs at least twice in one tab with no action or page load
-     * in between (detailed design §8.3 step 5). Requests outside any tab are left out.
+     * Ids of the requests whose duplicate key repeats, with a pause, in one tab with no action or page load
+     * in between (detailed design §8.3 step 5). Requests that start within {@code burstMs} of the previous one
+     * form one burst; a group is repeated only when it has two bursts or more. Requests outside any tab are
+     * left out.
      */
-    public static Set<String> repeated(List<Observation> observations, Function<Observation, String> dupKey) {
-        var groups = new HashMap<List<String>, List<String>>();
+    public static Set<String> repeated(List<Observation> observations, Function<Observation, String> dupKey,
+                                       long burstMs) {
+        var groups = new HashMap<List<String>, List<RequestMatcher.Request>>();
         for (var observation : observations) {
             if (observation.segment() == null) continue;
             groups.computeIfAbsent(List.of(observation.segment(), Objects.toString(dupKey.apply(observation), "")),
-                    ignored -> new ArrayList<>()).add(observation.request().id());
+                    ignored -> new ArrayList<>()).add(observation.request());
         }
         var repeated = new HashSet<String>();
-        groups.values().stream().filter(ids -> ids.size() > 1).forEach(repeated::addAll);
+        for (var group : groups.values()) {
+            group.sort(Comparator.comparingLong(RequestMatcher.Request::time));
+            int bursts = 1;
+            for (int i = 1; i < group.size(); i++) {
+                if (group.get(i).time() - group.get(i - 1).time() > burstMs) bursts++;
+            }
+            if (bursts > 1) group.forEach(request -> repeated.add(request.id()));
+        }
         return repeated;
     }
 

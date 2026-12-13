@@ -1,0 +1,84 @@
+== Same-key start gaps in one tab segment (approximate dup key; 127.0.0.1:8092 is the M5 measurement ledger, outside the score)
+== M7 Firefox
+/shop/delay/{id}  gaps_ms= [1] http://shop.mock:8090/shop/delay/2
+/shop/twin id gaps_ms= [1] http://shop.mock:8090/shop/twin?id=1
+/shop/cart/count poll gaps_ms= [1001, 999] ://shop.mock:8090/shop/cart/count?poll=1
+/shop/cart/count poll gaps_ms= [1000, 1000] ://shop.mock:8090/shop/cart/count?poll=1
+== M7 Chromium
+/shop/delay/{id}  gaps_ms= [0] http://shop.mock:8090/shop/delay/2
+/shop/twin id gaps_ms= [0] http://shop.mock:8090/shop/twin?id=1
+/shop/cart/count poll gaps_ms= [1000, 999] ://shop.mock:8090/shop/cart/count?poll=1
+/shop/cart/count poll gaps_ms= [999, 1000] ://shop.mock:8090/shop/cart/count?poll=1
+== M5 measurement
+/  gaps_ms= [2, 1] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [0] mock:8090/shop/measure/api/orders/1/twin
+/  gaps_ms= [1] http://127.0.0.1:8092/
+/  gaps_ms= [494] http://127.0.0.1:8092/
+/  gaps_ms= [2, 1] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [0] mock:8090/shop/measure/api/orders/2/twin
+/  gaps_ms= [1] http://127.0.0.1:8092/
+/  gaps_ms= [491] http://127.0.0.1:8092/
+/  gaps_ms= [1, 1] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [0] mock:8090/shop/measure/api/orders/3/twin
+/  gaps_ms= [1] http://127.0.0.1:8092/
+/  gaps_ms= [495] http://127.0.0.1:8092/
+/  gaps_ms= [0, 1] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [0] mock:8090/shop/measure/api/orders/4/twin
+/  gaps_ms= [0] http://127.0.0.1:8092/
+/  gaps_ms= [491] http://127.0.0.1:8092/
+/  gaps_ms= [1, 1] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [1] mock:8090/shop/measure/api/orders/5/twin
+/  gaps_ms= [2] http://127.0.0.1:8092/
+/  gaps_ms= [497] http://127.0.0.1:8092/
+/  gaps_ms= [2, 2] http://127.0.0.1:8092/
+/shop/measure/api/orders/{id}/twin  gaps_ms= [0] mock:8090/shop/measure/api/orders/6/twin
+/  gaps_ms= [1] http://127.0.0.1:8092/
+/  gaps_ms= [497] http://127.0.0.1:8092/
+/  gaps_ms= [1704, 1701, 1698, 1697] http://127.0.0.1:8092/
+/shop/measure/api/cart/count  gaps_ms= [1701, 1702, 1698] op.mock:8090/shop/measure/api/cart/count
+== M7 firefox rule
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=10/17 (58.8%)
+== M7 firefox burst
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== M7 chromium rule
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=10/17 (58.8%)
+== M7 chromium burst
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== M5 rule
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}
+== M5 burst
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}
+== CSV firefox-srule (answer rows 1-9; no line means equal)
+Row 1: expected ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です'], actual ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です／遷移要確認']
+== CSV firefox-sburst (answer rows 1-9; no line means equal)
+== CSV chromium-srule (answer rows 1-9; no line means equal)
+Row 1: expected ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です'], actual ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です／遷移要確認']
+== CSV chromium-sburst (answer rows 1-9; no line means equal)

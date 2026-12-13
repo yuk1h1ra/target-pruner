@@ -72,11 +72,16 @@ class BrowserRecordingTest {
                     {"seq":2,"time":1000,"type":"action","tabId":1,"label":"Cart view","pageUrl":"http://shop.test/"}
                     """, request(3, 1001, "/cart/view"), request(4, 2001, "/cart/count?poll=1"),
                     request(5, 3001, "/cart/count?poll=2"), request(6, 3500, "/feed?id=1"),
-                    request(7, 3600, "/feed?id=2"), done(8, 3510, 6), done(9, 3610, 7)), analysis, 20_000, u -> true);
+                    request(7, 3700, "/feed?id=2"), done(8, 3510, 6), done(9, 3710, 7),
+                    request(10, 3800, "/item?id=1"), request(11, 3801, "/item?id=2"),
+                    done(12, 3810, 10), done(13, 3811, 11)), analysis, 20_000, u -> true);
             var rows = store.snapshot(analysis).rows();
             var byUrl = new java.util.HashMap<String, targetpruner.model.ExchangeRow>();
             rows.forEach(row -> byUrl.put(row.url(), row));
             assertFalse(byUrl.get("http://shop.test/cart/view").needsReview());
+            for (String url : List.of("http://shop.test/item?id=1", "http://shop.test/item?id=2")) {
+                assertFalse(byUrl.get(url).needsReview(), url);
+            }
             for (String url : List.of("http://shop.test/cart/count?poll=1", "http://shop.test/cart/count?poll=2",
                     "http://shop.test/feed?id=1", "http://shop.test/feed?id=2")) {
                 assertTrue(byUrl.get(url).needsReview(), url);

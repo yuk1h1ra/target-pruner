@@ -105,7 +105,7 @@ final class BrowserRecording {
         var repeated = BrowserRoutes.repeated(observations, obs -> {
             String key = exchangeKeys.get(browserToExchange.get(obs.request().id()));
             return key != null ? key : routes.dupKey(obs.request());
-        });
+        }, timings.get(RecordingSetting.REPEAT));
         try (var update = db.prepareStatement("""
                 UPDATE exchange SET source=?, browserRequestId=?, automaticRoute=?, linkConfidence=?, linkReason=?
                 WHERE id=? AND (source IS NOT ? OR browserRequestId IS NOT ? OR automaticRoute IS NOT ?

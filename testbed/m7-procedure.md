@@ -57,6 +57,8 @@ docker exec target-pruner-m7 python3 /work/testbed/score/m5.py /work/target/m7/r
   --answers /work/testbed/answers/m7-click-origin.csv
 ```
 
+`attr.repeatGapMs` を選ぶときは、`docker exec target-pruner-m7 python3 /work/testbed/score/m7-gaps.py <案件>...` で、同じタブ・同じ区切りの中の同じ重複キーの通信の開始の差を一覧にする。
+
 M5 の測定案件は [M5 の手順](procedure.md#m5-の操作数を増やした測定) の `Replay` で同じ JAR を使って再処理する。
 
 再送を単独で確かめるときは、案件を閉じるか Burp 拡張をアンロードし、ブラウザーで `http://127.0.0.1:8090/shop/direct?id=restart` を開く。ブラウザー拡張を再読み込みして同じ案件を再開し、直通要求が届くことを確認する。受信待ちの確認には、設定画面の「待機中のイベント」と案件の `browser_event` にある要求の時刻・連番を使う。
