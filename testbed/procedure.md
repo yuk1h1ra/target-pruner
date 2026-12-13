@@ -64,3 +64,32 @@ docker exec target-pruner-m5 python3 /work/testbed/score/m5.py \
 ```
 
 遅延中の手動編集を試すときは、一覧の URL フィルターを `/shop/delay/8?manual=2` に設定する。Firefox の URL バーで同じパスを開き、Burp で行の状態コードが空のうちに経路を変更する。応答を保存した後、元の手動経路が表示されることを確かめる。
+
+## M5 の操作数を増やした測定
+
+[測定結果](../docs/m5-measure-results.md) と同じ操作を再現するには、前回の同意済み Firefox プロファイルと Burp の設定を別の Docker コンテナへ複製する。以下の例はコンテナ名を `target-pruner-m5-measure`、リポジトリのマウント先を `/work` とする。M0 の Docker イメージを使い、`shop.mock` をコンテナのループバックに割り当てる。Firefox は `--marionette` を加えて起動し、コンテナのポートを公開しない。Firefox の HTTP プロキシは `127.0.0.1:8080`、ループバック宛ては直接接続とする。
+
+Burp の一時プロジェクトで現在の JAR を読み込み、Intercept を Off にして、Target scope に `http://shop.mock:8090/shop/measure/` を登録する。TOP を同じ URL とする新規案件を `/work/target/measure/measurement.tpcase` に作り、現在の XPI を同意済みプロファイルに導入してペアリングする。専用プロファイルでは初期タブを 1 個だけ開き、他のサイトを開かない。
+
+```sh
+docker exec target-pruner-m5-measure mkdir -p /work/target/measure
+docker exec -w /work/testbed/measure/observer target-pruner-m5-measure zip -q /work/target/measure/observer.xpi manifest.json background.js
+docker exec -d target-pruner-m5-measure python3 /work/testbed/measure/shop.py /work/target/measure/ledger.jsonl
+docker exec target-pruner-m5-measure python3 /work/testbed/measure/drive.py --install-observer /work/target/measure/observer.xpi
+docker exec target-pruner-m5-measure python3 /work/testbed/measure/drive.py
+```
+
+手順はログイン、各注文の詳細と GET・PUT・PATCH・DELETE、戻る、次ページ、検索 Enter、別タブ、カートの SPA 遷移、4 回のポーリングを順に実行する。測定対象はショップが応答した要求。Firefox がキャッシュから戻った場合は戻る操作を進め、通信の母数には加えない。最後の操作から 15 秒以上待ち、案件のコピーを採点する。
+
+```sh
+docker exec target-pruner-m5-measure python3 /work/testbed/measure/snapshot.py /work/target/measure/measurement.tpcase /work/target/measure/baseline.tpcase
+docker exec target-pruner-m5-measure python3 /work/testbed/measure/score.py /work/target/measure/baseline.tpcase /work/target/measure/ledger.jsonl /work/target/measure/baseline.csv
+docker exec target-pruner-m5-measure javac -cp /work/target/target-pruner-0.1.jar -d /work/target/measure /work/testbed/measure/Replay.java
+docker exec target-pruner-m5-measure cp /work/target/measure/baseline.tpcase /work/target/measure/narrow-match.tpcase
+docker exec target-pruner-m5-measure java -cp /work/target/measure:/work/target/target-pruner-0.1.jar targetpruner.store.Replay /work/target/measure/narrow-match.tpcase 100 150 3000
+docker exec target-pruner-m5-measure python3 /work/testbed/measure/score.py /work/target/measure/narrow-match.tpcase /work/target/measure/ledger.jsonl /work/target/measure/narrow-match.csv
+```
+
+`Replay` の末尾 3 引数は §8.5 の時刻窓（前、後、操作の順でミリ秒）。設定ごとに同じ基準案件をコピーして使う。測定用アドオンは `X-Mock-Response-Id` を読み取り Firefox の `requestId` と一緒に記録する。サーバーの採番、Firefox の観測、ページ内 API の呼び出し元の申告はループバックの台帳に集める。案件側の Burp 原文に保存された応答 ID と、案件の生イベントに保存された Firefox の `requestId` で各段を検証する。台帳の HTTP 通信は模擬ショップの測定母数から除く。
+
+保存済みの証跡から再処理する場合は、`gzip -dc /work/docs/m5-measure/baseline.tpcase.gz` をコンテナ内で新しい案件ファイルに書き出し、上の `Replay` と採点に渡す。台帳は `/work/docs/m5-measure/ledger.jsonl` を使う。記録したしきい値の組は [結果の表](../docs/m5-measure-results.md#しきい値を変えた結果) にある。既存のパス段上書きで注文番号を固定値にした結果を再現する場合は、基準のコピーに `Replay` の引数 `500 3000 3000 --detail-page-as-literal` を渡す。

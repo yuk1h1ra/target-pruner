@@ -1,0 +1,8 @@
+{
+  "manifest_version": 2,
+  "name": "Mock shop response observer",
+  "version": "1.0",
+  "browser_specific_settings": {"gecko": {"id": "measure-observer@target-pruner.test"}},
+  "permissions": ["webRequest", "http://shop.mock/*", "http://127.0.0.1/*"],
+  "background": {"scripts": ["background.js"]}
+}
