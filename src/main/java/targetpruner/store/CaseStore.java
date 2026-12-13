@@ -3,6 +3,7 @@ package targetpruner.store;
 import org.sqlite.JDBC;
 import targetpruner.core.Analysis;
 import targetpruner.core.OutputSelector;
+import targetpruner.export.ExportSnapshot;
 import targetpruner.model.Capture;
 import targetpruner.model.CaseInfo;
 
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
 public final class CaseStore implements AutoCloseable {
     private static final int VERSION = 3;
     private static final String APP_VERSION = "0.1";
+    private static final String EXPORT_COLUMNS = "export.columns";
     private final Connection db;
     private final Path path;
 
@@ -221,6 +223,18 @@ public final class CaseStore implements AutoCloseable {
 
     CaseRows.Snapshot snapshot(Analysis analysis) throws SQLException {
         return CaseRows.snapshot(db, analysis);
+    }
+
+    ExportSnapshot export(Analysis analysis) throws SQLException {
+        return CaseRows.export(db, analysis);
+    }
+
+    String exportColumns() throws SQLException {
+        return CaseRows.setting(db, EXPORT_COLUMNS);
+    }
+
+    void saveExportColumns(String choice) throws SQLException {
+        CaseRows.setting(db, EXPORT_COLUMNS, choice);
     }
 
     CaseRows.Detail detail(String id, Analysis analysis) throws SQLException {

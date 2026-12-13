@@ -1,0 +1,5 @@
+Calc F2: string, 4 characters, value preserved
+Calc F3: string, 20 characters, value preserved
+Calc F4: string, 20 characters, value preserved
+Calc F5: string, 4 characters, value preserved
+Calc F6: string, clipboard 32767 characters with suffix; Calc inserted 2 line breaks

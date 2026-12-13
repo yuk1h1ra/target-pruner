@@ -6,11 +6,13 @@ import com.google.gson.reflect.TypeToken;
 import targetpruner.core.Analysis;
 import targetpruner.core.RouteTree;
 import targetpruner.core.RecordingSetting;
+import targetpruner.export.ExportSnapshot;
 import targetpruner.model.Capture;
 import targetpruner.model.ExchangeRow;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +28,18 @@ public final class CaseRows {
                            Map<List<String>, List<String>> siblingOrder, Map<RecordingSetting, Integer> recordingSettings) {}
 
     public record Detail(Capture.Request request, byte[] response, List<Analysis.Field> fields) {}
+
+    static ExportSnapshot export(Connection db, Analysis analysis) throws SQLException {
+        var snapshot = snapshot(db, analysis);
+        try (var sql = db.prepareStatement("SELECT request FROM exchange WHERE id=?")) {
+            return ExportSnapshot.create(snapshot.rows(), snapshot.siblingOrder(), ZoneId.systemDefault(), id -> {
+                sql.setString(1, id);
+                try (var row = sql.executeQuery()) {
+                    return row.next() ? row.getBytes(1) : null;
+                }
+            });
+        }
+    }
 
     public enum Edit {
         SELECTED("selected"), NOTE("note"), TRANSITION("transitionOverride"), REVIEW("reviewCleared"),

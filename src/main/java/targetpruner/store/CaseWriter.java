@@ -9,6 +9,7 @@ import targetpruner.core.Analysis;
 import targetpruner.capture.BrowserBridge;
 import targetpruner.core.Rules;
 import targetpruner.core.RecordingSetting;
+import targetpruner.export.ExportSnapshot;
 import targetpruner.model.Capture;
 
 import java.io.IOException;
@@ -171,6 +172,28 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
 
     public Object session() {
         return session;
+    }
+
+    public record ExportData(ExportSnapshot snapshot, String choice, String name, Path path) {}
+
+    public void readExport(Object caseSession, Consumer<ExportData> result) {
+        submit(() -> {
+            if (store == null || caseSession != session || !flush(false)) {
+                result.accept(null);
+                return;
+            }
+            try {
+                result.accept(new ExportData(store.export(analysis), store.exportColumns(), name, store.path()));
+            } catch (SQLException | RuntimeException failure) {
+                fail(failure);
+                result.accept(null);
+                publish();
+            }
+        });
+    }
+
+    public void saveExportColumns(Object caseSession, String choice) {
+        withCase(caseSession, () -> store.saveExportColumns(choice), false);
     }
 
     public void readRows(Object caseSession, Consumer<CaseRows.Snapshot> result) {

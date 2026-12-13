@@ -24,6 +24,7 @@ public final class MainTab extends JPanel {
     private final JLabel alertMessage = new JLabel();
     private final JButton previous = new JButton("前回の案件を開く");
     private final JButton close = new JButton("案件を閉じる");
+    private final JButton export = new JButton("出力…");
     private final JButton saveAs = new JButton("別の場所に保存");
     private final JButton openBackup = new JButton("バックアップを開く");
     private final CaseWriter writer;
@@ -38,6 +39,7 @@ public final class MainTab extends JPanel {
     private Path path;
     private Path backup;
     private int errorCount;
+    private boolean loadingExport;
 
     public MainTab(CaseWriter writer, Preferences preferences, UserInterface ui, BridgeListener bridge) {
         super(new BorderLayout());
@@ -72,6 +74,9 @@ public final class MainTab extends JPanel {
         controls.add(open);
         controls.add(previous);
         controls.add(close);
+        export.setEnabled(false);
+        export.addActionListener(event -> openExport());
+        controls.add(export);
         JButton pair = new JButton("ブラウザー連携");
         pair.addActionListener(event -> browserSettings());
         controls.add(pair);
@@ -173,6 +178,7 @@ public final class MainTab extends JPanel {
         status.setText(path == null ? "案件が開かれていません" : "保存済み " + state.saved() + " 行");
         caseInfo.setText(path == null ? "" : state.name() + "  |  " + path);
         close.setEnabled(path != null);
+        export.setEnabled(path != null && !loadingExport);
         pages.setEnabledAt(1, path != null);
         pages.setEnabledAt(2, path != null);
         pages.setVisible(path != null);
@@ -188,6 +194,23 @@ public final class MainTab extends JPanel {
         alertMessage.setText(state.unsaved() > 0 ? "保存できていません（未保存 " + state.unsaved() + " 件）"
                 : state.error());
         alertMessage.setToolTipText(state.error());
+    }
+
+    private void openExport() {
+        Object session = writer.session();
+        loadingExport = true;
+        export.setEnabled(false);
+        writer.readExport(session, data -> SwingUtilities.invokeLater(() -> {
+            loadingExport = false;
+            export.setEnabled(path != null);
+            if (session != writer.session()) return;
+            if (data == null) {
+                JOptionPane.showMessageDialog(this, "出力内容を読み込めませんでした。",
+                        "出力", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            new ExportDialog(this, writer, session, data).setVisible(true);
+        }));
     }
 
     public void captureFailed() {
