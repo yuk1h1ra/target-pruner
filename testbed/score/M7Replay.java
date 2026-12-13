@@ -5,8 +5,13 @@ import java.sql.DriverManager;
 import java.util.List;
 import java.util.Map;
 import targetpruner.core.RecordingSetting;
+import targetpruner.export.Column;
+import targetpruner.export.CsvWriter;
 
-/** Rebuilds the browser links of a copied M7 case; an optional second argument sets the action window in ms. */
+/**
+ * Rebuilds the browser links of a copied M7 case. Optional arguments: a number sets the action window in ms,
+ * and a path ending in .csv saves the default six export columns there.
+ */
 class M7Replay {
     private static final String TOP = "http://shop.mock:8090/shop/";
     private static final List<String> SCOPE = List.of(
@@ -25,11 +30,21 @@ class M7Replay {
             now = rows.getLong(1);
         }
         try (var store = CaseStore.open(path)) {
-            if (args.length == 2) {
-                store.saveRules(store.analysis(), TOP, false, false,
-                        Map.of(RecordingSetting.ACTION, Integer.parseInt(args[1])));
+            String csv = null;
+            for (String arg : List.of(args).subList(1, args.length)) {
+                if (arg.endsWith(".csv")) {
+                    csv = arg;
+                } else {
+                    store.saveRules(store.analysis(), TOP, false, false,
+                            Map.of(RecordingSetting.ACTION, Integer.parseInt(arg)));
+                }
             }
             store.record(null, store.analysis(), now, url -> SCOPE.stream().anyMatch(url::startsWith));
+            if (csv != null) {
+                var columns = List.of(Column.NUMBER, Column.METHOD, Column.URL, Column.PARAMETERS, Column.ROUTE,
+                        Column.NOTE);
+                CsvWriter.save(Path.of(csv), columns, store.export(store.analysis()).rows(false));
+            }
         }
     }
 }

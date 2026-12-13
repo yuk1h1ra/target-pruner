@@ -73,6 +73,29 @@ class RecordingTest {
     }
 
     @Test
+    void flagsRequestsWhoseDuplicateKeyRepeatsWithoutAnActionOrPageLoadInTheSameTab() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Cart view"),
+                request(3, 1002, 1, "/cart/view", "xmlhttprequest"),
+                request(4, 2002, 1, "/cart/count?poll=1", "xmlhttprequest"),
+                action(5, 2500, 2, "/", "Other tab"),
+                request(6, 3002, 1, "/cart/count?poll=2", "xmlhttprequest"),
+                action(7, 4000, 1, "/", "Orders"),
+                request(8, 4001, 1, "/cart/count?poll=3", "xmlhttprequest"),
+                nav(9, 5000, "/", "reload", ""),
+                request(10, 5100, 1, "/cart/count?poll=4", "xmlhttprequest"),
+                request(11, 5200, -1, "/cart/count?poll=5", "xmlhttprequest"),
+                request(12, 5300, -1, "/cart/count?poll=6", "xmlhttprequest"));
+        var observations = routes.observations();
+        var repeated = BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()));
+        var ids = observations.stream().map(obs -> obs.request().id()).toList();
+        assertEquals(java.util.Set.of(ids.get(1), ids.get(2)), repeated);
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "CONFIRMED", null), observations.get(1).link());
+        assertNull(observations.get(5).segment());
+    }
+
+    @Test
     void reattachesAlternativeRootAndKeepsTablessAndAmbiguousRequestsForReview() {
         var routes = routes(
                 nav(1, 100, "/mypage", "auto_bookmark", ""),

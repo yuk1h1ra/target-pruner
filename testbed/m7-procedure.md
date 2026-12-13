@@ -47,7 +47,7 @@ docker exec target-pruner-m7 python3 /work/testbed/score/m7-export.py \
 
 ## ポーリングの判定の再処理
 
-案件を `backup()` で複製し、同じ複製に判定の版の違う JAR を当てて、生イベントから経路と確度を作り直す。末尾の数値を付けると、操作の窓（ミリ秒）を変えて再処理する。
+案件を `backup()` で複製し、同じ複製に判定の版の違う JAR を当てて、生イベントから経路と確度を作り直す。末尾の数値を付けると、操作の窓（ミリ秒）を変えて再処理する。`.csv` で終わるパスを付けると、再処理後の案件から既定の 6 列の CSV を保存する（`m7-export.py` で正解表と比べる）。
 
 ```sh
 docker exec target-pruner-m7 javac -cp /work/target/target-pruner-0.1.jar -d /work/target/m7/replay/cls /work/testbed/score/M7Replay.java

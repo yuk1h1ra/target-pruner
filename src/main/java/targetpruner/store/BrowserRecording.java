@@ -16,6 +16,7 @@ import java.util.function.Predicate;
 
 final class BrowserRecording {
     private static final Gson JSON = new Gson();
+    static final String REPEATED = "繰り返しの通信（自動更新の可能性）";
     private BrowserRecording() {}
 
     static void create(Statement sql) throws SQLException {
@@ -86,7 +87,8 @@ final class BrowserRecording {
         long offline = timings.get(RecordingSetting.OFFLINE);
         var routes = new BrowserRoutes(events, CaseRows.setting(db, "path.topUrl"), analysis, window, nav);
         var observations = routes.observations();
-        var exchanges = proxyRequests(db, Math.min(now - before - grace, events.stream()
+        var exchangeKeys = new HashMap<String, String>();
+        var exchanges = proxyRequests(db, exchangeKeys, Math.min(now - before - grace, events.stream()
                 .mapToLong(row -> row.event().time()).min().orElse(now) - before - grace));
         var matches = RequestMatcher.match(exchanges, observations.stream().map(BrowserRoutes.Observation::request).toList(),
                 before, after);
@@ -94,9 +96,15 @@ final class BrowserRecording {
         observations.forEach(obs -> observed.put(obs.request().id(), obs));
         var matched = new HashMap<String, RequestMatcher.Match>();
         var used = new HashSet<String>();
+        var browserToExchange = new HashMap<String, String>();
         matches.forEach(match -> {
             matched.put(match.exchange(), match);
             used.add(match.browser());
+            browserToExchange.put(match.browser(), match.exchange());
+        });
+        var repeated = BrowserRoutes.repeated(observations, obs -> {
+            String key = exchangeKeys.get(browserToExchange.get(obs.request().id()));
+            return key != null ? key : routes.dupKey(obs.request());
         });
         try (var update = db.prepareStatement("""
                 UPDATE exchange SET source=?, browserRequestId=?, automaticRoute=?, linkConfidence=?, linkReason=?
@@ -109,6 +117,7 @@ final class BrowserRecording {
                 if (match != null) {
                     link = observed.get(match.browser()).link();
                     if (match.estimated()) link = link.lower("同じ通信が複数");
+                    link = repeat(link, repeated.contains(match.browser()));
                 } else if (exchange.time() <= lastReceived + offline && now - exchange.time() >= before + grace) {
                     link = routes.fallback(exchange.time());
                 } else {
@@ -121,7 +130,7 @@ final class BrowserRecording {
             }
             update.executeBatch();
         }
-        browserOnly(db, observations, used, receipts, now, after + grace, inScope, analysis);
+        browserOnly(db, observations, used, repeated, receipts, now, after + grace, inScope, analysis);
         for (var observedRequest : observations) {
             if (observedRequest.done() != null && !used.contains(observedRequest.request().id())) {
                 long deadline = observedRequest.request().time() + after + grace;
@@ -141,10 +150,15 @@ final class BrowserRecording {
         }
     }
 
-    private static List<RequestMatcher.Request> proxyRequests(Connection db, long since) throws SQLException {
+    private static BrowserRoutes.Link repeat(BrowserRoutes.Link link, boolean repeated) {
+        return repeated && link.confidence().equals("CONFIRMED") ? link.lower(REPEATED) : link;
+    }
+
+    private static List<RequestMatcher.Request> proxyRequests(Connection db, Map<String, String> dupKeys, long since)
+            throws SQLException {
         var requests = new ArrayList<RequestMatcher.Request>();
         try (var sql = db.prepareStatement("""
-                SELECT id, method, url, requestedAt, matchDigest FROM exchange
+                SELECT id, method, url, requestedAt, matchDigest, dupKey FROM exchange
                 WHERE source<>'BROWSER' AND requestedAt>=?
                 """)) {
             sql.setLong(1, since);
@@ -154,6 +168,8 @@ final class BrowserRecording {
                         RequestMatcher.normalize(rows.getString(3));
                         requests.add(new RequestMatcher.Request(rows.getString(1), rows.getString(2), rows.getString(3),
                                 rows.getLong(4), rows.getString(5)));
+                        String dupKey = rows.getString(6);
+                        if (dupKey != null && !dupKey.isEmpty()) dupKeys.put(rows.getString(1), dupKey);
                     } catch (IllegalArgumentException | NullPointerException invalid) {
                         // Keep non-HTTP targets captured by Burp in the list.
                     }
@@ -185,6 +201,7 @@ final class BrowserRecording {
     }
 
     private static void browserOnly(Connection db, List<BrowserRoutes.Observation> observations, Set<String> used,
+                                    Set<String> repeated,
                                     Map<String, SequenceTracker.Receipt> receipts, long now, long grace,
                                     Predicate<String> inScope, Analysis analysis) throws SQLException {
         long next;
@@ -224,7 +241,8 @@ final class BrowserRecording {
                 }
                 var url = URI.create(request.url());
                 boolean secure = "https".equalsIgnoreCase(url.getScheme());
-                var link = checkGap(obs.link(), request.time(), request.id(), receipts);
+                var link = checkGap(repeat(obs.link(), repeated.contains(request.id())), request.time(), request.id(),
+                        receipts);
                 boolean scoped = inScope.test(request.url());
                 int port = url.getPort() < 0 ? (secure ? 443 : 80) : url.getPort();
                 var selection = analysis.classify(new Capture.Request(id, request.time(), scoped, url.getHost(), port,
