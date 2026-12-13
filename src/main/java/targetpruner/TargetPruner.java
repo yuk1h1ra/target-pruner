@@ -2,6 +2,7 @@ package targetpruner;
 
 import burp.api.montoya.BurpExtension;
 import burp.api.montoya.MontoyaApi;
+import targetpruner.capture.BridgeListener;
 import targetpruner.capture.ProxyCapture;
 import targetpruner.store.CaseWriter;
 import targetpruner.ui.MainTab;
@@ -29,7 +30,10 @@ public final class TargetPruner implements BurpExtension {
             log.logToError("Target Pruner: 案件ファイルの処理に失敗しました", failure);
             log.raiseErrorEvent("Target Pruner: " + failure.getMessage());
         });
-        var capture = new ProxyCapture(writer, clock, log, failure -> {
+        writer.browserScope(url -> api.scope().isInScope(url));
+        var preferences = api.persistence().preferences();
+        var bridge = new BridgeListener(preferences, writer);
+        var capture = new ProxyCapture(writer, clock, log, bridge, failure -> {
             log.logToError("Target Pruner: Proxy の通信取得に失敗しました", failure);
             SwingUtilities.invokeLater(() -> {
                 MainTab view = tab.get();
@@ -41,6 +45,7 @@ public final class TargetPruner implements BurpExtension {
         api.proxy().registerRequestHandler(capture);
         api.proxy().registerResponseHandler(capture);
         api.extension().registerUnloadingHandler(() -> {
+            bridge.close();
             if (!SwingUtilities.isEventDispatchThread()) {
                 writer.close();
                 return;
@@ -56,7 +61,7 @@ public final class TargetPruner implements BurpExtension {
             loop.enter();
         });
         SwingUtilities.invokeLater(() -> {
-            var view = new MainTab(writer, api.persistence().preferences(), api.userInterface());
+            var view = new MainTab(writer, preferences, api.userInterface(), bridge);
             tab.set(view);
             api.userInterface().registerSuiteTab(NAME, view);
             log.logToOutput("Target Pruner tab registered.");

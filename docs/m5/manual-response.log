@@ -1,0 +1,2 @@
+before=(259, 'TOP > Manual delayed', 'TOP（/shop/delay/8）', None)
+after=(259, 'TOP > Manual delayed', 'TOP（/shop/delay/8）', 8010)

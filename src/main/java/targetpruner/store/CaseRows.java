@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 
 import targetpruner.core.Analysis;
 import targetpruner.core.RouteTree;
+import targetpruner.core.RecordingSetting;
 import targetpruner.model.Capture;
 import targetpruner.model.ExchangeRow;
 
@@ -22,7 +23,7 @@ public final class CaseRows {
     private static final com.google.gson.Gson ORDER_JSON = new GsonBuilder().enableComplexMapKeySerialization().create();
     private static final java.lang.reflect.Type ORDER_TYPE = new TypeToken<Map<List<String>, List<String>>>() {}.getType();
     public record Snapshot(List<ExchangeRow> rows, String display, String treeDisplay, String topUrl, Analysis analysis,
-                           Map<List<String>, List<String>> siblingOrder) {}
+                           Map<List<String>, List<String>> siblingOrder, Map<RecordingSetting, Integer> recordingSettings) {}
 
     public record Detail(Capture.Request request, byte[] response, List<Analysis.Field> fields) {}
 
@@ -43,7 +44,8 @@ public final class CaseRows {
                 SELECT id, captureNo, manualRank, source, inScope, host, port, secure, method, url,
                        requestedAt, statusCode, length(response) AS responseLength, responseMime, selected,
                        note, exchange.dupKey, dup_group.groupNo, dupExcluded, linkConfidence, linkReason,
-                       transitionOverride, reviewCleared, responseOmitted, representative.value=id AS preferred
+                       coalesce(transitionOverride, automaticRoute) AS effectiveRoute, transitionOverride IS NOT NULL AS manualTransition,
+                       reviewCleared, responseOmitted, representative.value=id AS preferred
                 FROM exchange LEFT JOIN dup_group USING (dupKey)
                 LEFT JOIN settings AS representative ON representative.key='duplicate.representative.' || dup_group.groupNo
                 ORDER BY manualRank, captureNo
@@ -73,13 +75,19 @@ public final class CaseRows {
                         statusCode, responseLength, mime,
                         row.getBoolean("selected"), row.getString("note"), row.getString("dupKey"),
                         groupNo, row.getBoolean("dupExcluded"), row.getString("linkConfidence"),
-                        row.getString("linkReason"), row.getString("transitionOverride"), row.getBoolean("reviewCleared"),
+                        row.getString("linkReason"), row.getString("effectiveRoute"), row.getBoolean("reviewCleared"),
                         row.getBoolean("responseOmitted"), analysis.rules().staticMime(mime)
-                                || analysis.rules().staticPath(segment), row.getBoolean("preferred")));
+                                || analysis.rules().staticPath(segment), row.getBoolean("preferred"), row.getBoolean("manualTransition")));
             }
         }
         return new Snapshot(List.copyOf(rows), setting(db, "ui.display"), setting(db, "ui.tree"), setting(db, "path.topUrl"),
-                analysis, siblingOrder(db));
+                analysis, siblingOrder(db), recordingSettings(db));
+    }
+
+    static Map<RecordingSetting, Integer> recordingSettings(Connection db) throws SQLException {
+        var recording = new java.util.EnumMap<RecordingSetting, Integer>(RecordingSetting.class);
+        for (var key : RecordingSetting.values()) recording.put(key, key.read(setting(db, key.key)));
+        return Map.copyOf(recording);
     }
 
     static Detail detail(Connection db, String id, Analysis analysis) throws SQLException {
@@ -107,7 +115,7 @@ public final class CaseRows {
                 , editedFields=CASE WHEN EXISTS (SELECT 1 FROM json_each(editedFields) WHERE value='%1$s')
                        THEN editedFields ELSE json_insert(editedFields, '$[#]', '%1$s') END
                 """.formatted(column) : "";
-        String clearReview = field == Edit.TRANSITION && value != null ? ", reviewCleared=1" : "";
+        String clearReview = field == Edit.TRANSITION ? ", reviewCleared=" + (value == null ? 0 : 1) : "";
         try (var sql = db.prepareStatement("UPDATE exchange SET " + column + "=?" + markEdited + clearReview
                 + " WHERE id=?")) {
             sql.setObject(1, value);
@@ -117,6 +125,13 @@ public final class CaseRows {
     }
 
     static void delete(Connection db, String id) throws SQLException {
+        try (var sql = db.prepareStatement("""
+                INSERT OR IGNORE INTO settings (key, value)
+                SELECT 'browser.deleted.' || id, 'true' FROM exchange WHERE id=? AND source='BROWSER'
+                """)) {
+            sql.setString(1, id);
+            sql.executeUpdate();
+        }
         try (var sql = db.prepareStatement("DELETE FROM exchange WHERE id=?")) {
             sql.setString(1, id);
             sql.executeUpdate();
@@ -170,7 +185,7 @@ public final class CaseRows {
         // Capture order defines the default for each branch even when the branch has no direct exchanges.
         var names = new java.util.LinkedHashSet<String>();
         try (var sql = db.createStatement(); var rows = sql.executeQuery("""
-                SELECT transitionOverride FROM exchange WHERE transitionOverride IS NOT NULL ORDER BY captureNo
+                SELECT coalesce(transitionOverride, automaticRoute) FROM exchange ORDER BY captureNo
                 """)) {
             while (rows.next()) {
                 var path = RouteTree.path(rows.getString(1));
@@ -208,7 +223,7 @@ public final class CaseRows {
     private static List<Rank> ranks(Connection db) throws SQLException {
         List<Rank> order = new ArrayList<>();
         try (var sql = db.createStatement(); var row = sql.executeQuery("""
-                SELECT id, manualRank, transitionOverride FROM exchange ORDER BY manualRank, captureNo
+                SELECT id, manualRank, coalesce(transitionOverride, automaticRoute) FROM exchange ORDER BY manualRank, captureNo
                 """)) {
             while (row.next()) order.add(new Rank(row.getString(1), row.getLong(2), RouteTree.path(row.getString(3))));
         }
@@ -244,7 +259,7 @@ public final class CaseRows {
         }
     }
 
-    private static String setting(Connection db, String key) throws SQLException {
+    static String setting(Connection db, String key) throws SQLException {
         try (var sql = db.prepareStatement("SELECT value FROM settings WHERE key=?")) {
             sql.setString(1, key);
             try (var row = sql.executeQuery()) {

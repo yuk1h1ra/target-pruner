@@ -92,6 +92,11 @@ class CaseStoreTest {
         try (var db = connect(path); var sql = db.createStatement()) {
             sql.execute("DROP TABLE dup_group");
             sql.execute("DROP TABLE override");
+            sql.execute("DROP TABLE browser_event");
+            sql.execute("DROP TABLE gap");
+            sql.execute("DROP INDEX exchange_requested_at");
+            sql.execute("ALTER TABLE exchange DROP COLUMN automaticRoute");
+            sql.execute("ALTER TABLE exchange DROP COLUMN matchDigest");
             sql.execute("ALTER TABLE exchange DROP COLUMN selectedByPath");
             sql.execute("UPDATE exchange SET selected=0, dupKey='', note=''");
             sql.execute("UPDATE exchange SET note='manual', editedFields='[\"selected\",\"note\"]' WHERE captureNo=2");
@@ -99,7 +104,7 @@ class CaseStoreTest {
             sql.execute("PRAGMA user_version=1");
         }
         try (var store = CaseStore.open(path)) {
-            assertEquals(2, store.info().schemaVersion());
+            assertEquals(3, store.info().schemaVersion());
             assertEquals(2, store.count());
             assertEquals(List.of(request.id()), store.representatives(false).stream().map(row -> row.id()).toList());
         }
@@ -196,7 +201,7 @@ class CaseStoreTest {
             assertEquals(0, backup.count());
         }
         try (var db = connect(path); var sql = db.createStatement()) {
-            sql.execute("PRAGMA user_version=3");
+            sql.execute("PRAGMA user_version=4");
         }
         assertTrue(assertThrows(SQLException.class, () -> CaseStore.open(path)).getMessage().contains("新しい版"));
     }

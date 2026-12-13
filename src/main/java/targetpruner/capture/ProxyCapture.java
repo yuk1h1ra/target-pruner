@@ -22,15 +22,17 @@ public final class ProxyCapture implements ProxyRequestHandler, ProxyResponseHan
     private final CaseWriter writer;
     private final Clock clock;
     private final Logging log;
+    private final BridgeListener bridge;
     private final Consumer<RuntimeException> errors;
     private final AtomicBoolean warned = new AtomicBoolean();
     private final Map<Integer, String> awaiting = new HashMap<>();
     private Object awaitingSession;
 
-    public ProxyCapture(CaseWriter writer, Clock clock, Logging log, Consumer<RuntimeException> errors) {
+    public ProxyCapture(CaseWriter writer, Clock clock, Logging log, BridgeListener bridge, Consumer<RuntimeException> errors) {
         this.writer = writer;
         this.clock = clock;
         this.log = log;
+        this.bridge = bridge;
         this.errors = errors;
     }
 
@@ -41,6 +43,7 @@ public final class ProxyCapture implements ProxyRequestHandler, ProxyResponseHan
             if (session != null) {
                 long time = clock.millis();
                 var service = request.httpService();
+                if (bridge.isBridge(service.host(), service.port())) return ProxyRequestReceivedAction.continueWith(request);
                 var capture = new Capture.Request(time, request.isInScope(), service.host(), service.port(),
                         service.secure(), request.method(), request.url(), request.toByteArray().getBytes());
                 synchronized (awaiting) {

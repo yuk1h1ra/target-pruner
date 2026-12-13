@@ -1,0 +1,18 @@
+# 1 row   1 GET http://shop.mock:8090/shop/ BOTH ESTIMATED 'TOP' reason='操作なし（自動の通信の可能性）' override=None
+# 2 row   5 GET http://shop.mock:8090/shop/products/41 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 3 row   6 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 3 row   7 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 4 row   8 GET http://shop.mock:8090/shop/account BOTH CONFIRMED 'TOP > Account tab' reason=None override=None
+# 5 row  11 GET http://shop.mock:8090/shop/account/data BOTH CONFIRMED 'TOP > Account tab > Account data' reason=None override=None
+# 6 row  12 GET http://shop.mock:8090/shop/orders/41 BOTH CONFIRMED 'TOP > Orders' reason=None override=None
+# 8 row  14 GET http://shop.mock:8090/shop/search?q=boots BOTH CONFIRMED 'TOP > Keyword（Enter）' reason=None override=None
+# 9 row  21 GET http://shop.mock:8090/shop/search?q=hat BOTH CONFIRMED 'TOP > （検索アイコン）' reason=None override=None
+#10 row  23 GET http://shop.mock:8090/shop/cart/view BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+#11 row  25 GET http://127.0.0.1:8090/shop/direct?id=1 BROWSER CONFIRMED 'TOP > Cart view > Direct API' reason=None override=None
+#12 row  26 GET http://shop.mock:8090/shop/mypage BOTH ESTIMATED 'TOP（/shop/mypage）' reason='操作なし（自動の通信の可能性）' override=None
+expected=14 captured=14 missing=0 matched_both=13 wrong_source_or_join=0
+wrong_route=0 wrongly_confirmed=0 needs_review=4/14 (28.6%)
+polling_rows=230 bridge_rows=0 bridge_browser_requests=0
+proxy_history_rows=265 bridge_proxy_history_rows=0

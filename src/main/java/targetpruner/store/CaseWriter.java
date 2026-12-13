@@ -6,7 +6,9 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import targetpruner.core.Analysis;
+import targetpruner.capture.BrowserBridge;
 import targetpruner.core.Rules;
+import targetpruner.core.RecordingSetting;
 import targetpruner.model.Capture;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ import java.util.ArrayDeque;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
@@ -29,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public final class CaseWriter implements AutoCloseable {
+public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
     public record Status(Path path, String name, long saved, int unsaved, String error, Path backup, Object session) {}
 
     private static final int BATCH_SIZE = 200;
@@ -56,12 +59,114 @@ public final class CaseWriter implements AutoCloseable {
     private long retryAfter;
     private String error;
     private Path backup;
+    private volatile BrowserBridge.Credentials credentials;
+    private volatile long browserReceived;
+    private volatile int offlineAfter = RecordingSetting.OFFLINE.defaultMs;
+    private long refreshAt = Long.MAX_VALUE;
+    private Predicate<String> browserScope = url -> false;
 
     public CaseWriter(Clock clock, Consumer<Status> status, Consumer<Exception> errors) {
         this.clock = clock;
         this.status = status;
         this.errors = errors;
         worker.scheduleWithFixedDelay(() -> flush(false), 500, 500, TimeUnit.MILLISECONDS);
+        worker.scheduleWithFixedDelay(this::refreshRecording, 1, 1, TimeUnit.SECONDS);
+    }
+
+    public void browserScope(Predicate<String> scope) {
+        browserScope = scope;
+    }
+
+    @Override
+    public BrowserBridge.Credentials credentials() {
+        return credentials;
+    }
+
+    public boolean browserOnline() {
+        return browserReceived > 0 && clock.millis() - browserReceived < offlineAfter;
+    }
+
+    public long browserReceivedAt() {
+        return browserReceived;
+    }
+
+    @Override
+    public BrowserBridge.Reply pair(BrowserBridge.Credentials checked, String origin) {
+        return bridge(checked, () -> {
+            store.setPairing(checked.token(), origin);
+            credentials = new BrowserBridge.Credentials(session, name, checked.token(), origin);
+            return new BrowserBridge.Reply(200, Map.of("paired", true));
+        });
+    }
+
+    @Override
+    public BrowserBridge.Reply events(BrowserBridge.Credentials checked, BrowserBridge.Batch batch) {
+        return bridge(checked, () -> {
+            if (!flush(true)) return new BrowserBridge.Reply(503, Map.of());
+            long now = clock.millis();
+            var refresh = store.record(batch, analysis, now, browserScope);
+            var receipt = refresh.receipt();
+            browserReceived = now;
+            refreshAt = refresh.nextAt();
+            saved = store.count();
+            publish();
+            return new BrowserBridge.Reply(200, Map.of("ackSeq", receipt.ackSeq(),
+                    "missing", receipt.missing().stream().map(r -> List.of(r.first(), r.last())).toList()));
+        });
+    }
+
+    @FunctionalInterface
+    private interface BridgeAction {
+        BrowserBridge.Reply run() throws SQLException;
+    }
+
+    private BrowserBridge.Reply bridge(BrowserBridge.Credentials checked, BridgeAction action) {
+        var reply = new CompletableFuture<BrowserBridge.Reply>();
+        try {
+            worker.execute(() -> {
+                try {
+                    reply.complete(credentials == null || checked.session() != session ? new BrowserBridge.Reply(409, Map.of())
+                            : !checked.equals(credentials) ? new BrowserBridge.Reply(403, Map.of()) : action.run());
+                } catch (SQLException | RuntimeException failure) {
+                    fail(failure);
+                    publish();
+                    reply.complete(new BrowserBridge.Reply(503, Map.of()));
+                }
+            });
+            return reply.get(10, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException | RejectedExecutionException stopped) {
+            // A retry will deduplicate events committed after the response timeout.
+        }
+        return new BrowserBridge.Reply(503, Map.of());
+    }
+
+    public void resetPairing(Object caseSession, boolean renew) {
+        withCase(caseSession, () -> {
+            String token = credentials.token();
+            if (renew) {
+                byte[] random = new byte[32];
+                new java.security.SecureRandom().nextBytes(random);
+                token = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+            }
+            store.setPairing(token, null);
+            credentials = new BrowserBridge.Credentials(session, name, token, null);
+            browserReceived = 0;
+        }, true);
+    }
+
+    private void refreshRecording() {
+        if (store == null || clock.millis() < refreshAt || !flush(false)) return;
+        try {
+            refreshAt = store.record(null, analysis, clock.millis(), browserScope).nextAt();
+            saved = store.count();
+            publish();
+        } catch (SQLException | RuntimeException failure) {
+            refreshAt = clock.millis() + 10_000;
+            fail(failure);
+            publish();
+        }
     }
 
     public Object session() {
@@ -125,6 +230,7 @@ public final class CaseWriter implements AutoCloseable {
             var updated = new Analysis(analysis.rules(), overrides);
             store.saveAnalysis(updated, false, false);
             analysis = updated;
+            refreshAt = clock.millis();
         }, true);
     }
 
@@ -136,11 +242,14 @@ public final class CaseWriter implements AutoCloseable {
         withCase(caseSession, () -> store.setting("ui.tree", display), false);
     }
 
-    public void saveRules(Object caseSession, Rules rules, String topUrl, boolean reselect, boolean rebuildKeys) {
+    public void saveRules(Object caseSession, Rules rules, String topUrl, boolean reselect, boolean rebuildKeys,
+                          Map<RecordingSetting, Integer> recording) {
         withCase(caseSession, () -> {
             var updated = new Analysis(rules, analysis.overrides());
-            store.saveRules(updated, topUrl, reselect, rebuildKeys);
+            store.saveRules(updated, topUrl, reselect, rebuildKeys, recording);
             analysis = updated;
+            offlineAfter = recording.getOrDefault(RecordingSetting.OFFLINE, RecordingSetting.OFFLINE.defaultMs);
+            refreshAt = clock.millis();
         }, true);
     }
 
@@ -209,6 +318,10 @@ public final class CaseWriter implements AutoCloseable {
     }
 
     public void open(Path path, String newName, Predicate<Path> importUnsaved) {
+        open(path, newName, null, importUnsaved);
+    }
+
+    public void open(Path path, String newName, String topUrl, Predicate<Path> importUnsaved) {
         submit(() -> {
             if (store != null && store.path().equals(path) && newName == null) {
                 publish();
@@ -221,6 +334,7 @@ public final class CaseWriter implements AutoCloseable {
             CaseStore candidate = null;
             try {
                 candidate = newName == null ? CaseStore.open(path) : CaseStore.create(path, newName, clock.millis());
+                if (topUrl != null) candidate.setting("path.topUrl", topUrl);
                 if (newName == null) {
                     candidate.dailyBackup(LocalDate.now(clock));
                     recover(candidate, importUnsaved);
@@ -247,6 +361,7 @@ public final class CaseWriter implements AutoCloseable {
         var info = candidate.info();
         long candidateCount = candidate.count();
         Analysis candidateAnalysis = candidate.analysis();
+        int candidateOffline = candidate.recordingSetting(RecordingSetting.OFFLINE);
         closeStore(store);
         store = candidate;
         analysis = candidateAnalysis;
@@ -254,6 +369,10 @@ public final class CaseWriter implements AutoCloseable {
         name = info.caseName();
         saved = candidateCount;
         session = caseSession;
+        credentials = new BrowserBridge.Credentials(caseSession, name, info.token(), info.pairedOrigin());
+        browserReceived = 0;
+        offlineAfter = candidateOffline;
+        refreshAt = clock.millis();
         error = null;
         backup = null;
     }
@@ -308,6 +427,8 @@ public final class CaseWriter implements AutoCloseable {
     }
 
     private void detach() {
+        credentials = null;
+        browserReceived = 0;
         session = null;
         closeStore(store);
         store = null;
@@ -330,6 +451,9 @@ public final class CaseWriter implements AutoCloseable {
                 List<PendingCapture> batch = pending.stream().limit(BATCH_SIZE).toList();
                 commit(store, batch);
                 batch.forEach(change -> pending.removeFirst());
+                if (batch.stream().anyMatch(change -> change.capture() instanceof Capture.Request)) {
+                    refreshAt = Math.min(refreshAt, clock.millis() + 500);
+                }
             } while (!pending.isEmpty());
             saved = store.count();
             error = null;

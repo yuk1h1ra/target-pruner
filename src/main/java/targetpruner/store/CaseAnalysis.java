@@ -114,7 +114,7 @@ final class CaseAnalysis {
     static List<OutputSelector.Row> representatives(Connection db, boolean includeBrowserOnly) throws SQLException {
         List<OutputSelector.Row> rows = new ArrayList<>();
         try (var sql = db.createStatement(); var data = sql.executeQuery("""
-                SELECT id, manualRank, captureNo, selected, source, dupKey, transitionOverride,
+                SELECT id, manualRank, captureNo, selected, source, dupKey, coalesce(transitionOverride, automaticRoute),
                        representative.value=id AS preferred
                 FROM exchange LEFT JOIN dup_group USING (dupKey)
                 LEFT JOIN settings AS representative ON representative.key='duplicate.representative.' || dup_group.groupNo

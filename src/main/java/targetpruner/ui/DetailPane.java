@@ -112,12 +112,13 @@ final class DetailPane extends JSplitPane {
         session = caseSession;
         row = next;
         boolean open = next != null;
-        transition.setText(open && next.transition() != null ? next.transition() : "経路なし");
+        transition.setText(open && next.transition() != null && !next.transition().isBlank() ? next.transition() : "経路なし");
         transition.setToolTipText(ExchangeList.plainTooltip(transition.getText()));
         String reason = open ? next.reason() : null;
-        confidence.setText(open ? "確度: " + next.confidence() + (reason == null ? "" : "  " + reason) : "");
+        confidence.setText(!open ? "" : next.manualTransition() ? "手動経路"
+                : "確度 " + next.confidence() + (reason == null ? "" : "  " + reason));
         editTransition.setEnabled(open);
-        resetTransition.setEnabled(open && next.transition() != null);
+        resetTransition.setEnabled(open && next.manualTransition());
         note.setEditable(open);
         saveNote.setEnabled(open);
         if (changed || note.getText().equals(previousNote)) {

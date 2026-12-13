@@ -3,6 +3,7 @@ package targetpruner.ui;
 import burp.api.montoya.persistence.Preferences;
 import burp.api.montoya.ui.UserInterface;
 import targetpruner.store.CaseWriter;
+import targetpruner.capture.BridgeListener;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -26,6 +27,9 @@ public final class MainTab extends JPanel {
     private final JButton saveAs = new JButton("別の場所に保存");
     private final JButton openBackup = new JButton("バックアップを開く");
     private final CaseWriter writer;
+    private final BridgeListener bridge;
+    private final JLabel browserStatus = new JLabel();
+    private final Timer browserTimer = new Timer(1000, event -> showBrowserStatus());
     private final Preferences preferences;
     private final ExchangeList exchanges;
     private final RouteTreePane tree;
@@ -35,9 +39,10 @@ public final class MainTab extends JPanel {
     private Path backup;
     private int errorCount;
 
-    public MainTab(CaseWriter writer, Preferences preferences, UserInterface ui) {
+    public MainTab(CaseWriter writer, Preferences preferences, UserInterface ui, BridgeListener bridge) {
         super(new BorderLayout());
         this.writer = writer;
+        this.bridge = bridge;
         this.preferences = preferences;
         caseInfo.putClientProperty("html.disable", true);
         settings = new SettingsPane(writer);
@@ -67,6 +72,9 @@ public final class MainTab extends JPanel {
         controls.add(open);
         controls.add(previous);
         controls.add(close);
+        JButton pair = new JButton("ブラウザー連携");
+        pair.addActionListener(event -> browserSettings());
+        controls.add(pair);
         controls.add(caseInfo);
         alert.setBackground(new Color(158, 32, 38));
         alertMessage.setForeground(Color.WHITE);
@@ -93,10 +101,65 @@ public final class MainTab extends JPanel {
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEADING));
         footer.add(counts);
-        footer.add(new JLabel("ブラウザー連携: 未接続"));
+        footer.add(browserStatus);
+        showBrowserStatus();
         footer.add(status);
         footer.add(errors);
         add(footer, BorderLayout.SOUTH);
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        browserTimer.start();
+    }
+
+    @Override
+    public void removeNotify() {
+        browserTimer.stop();
+        super.removeNotify();
+    }
+
+    private void showBrowserStatus() {
+        browserStatus.setText("ブラウザー連携 " + (!bridge.listening() ? "ポート " + bridge.port() + " で待ち受けできません"
+                : writer.browserOnline() ? "接続中" : "未接続"));
+        long last = writer.browserReceivedAt();
+        String time = last == 0 ? "—" : java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")
+                .withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.ofEpochMilli(last));
+        browserStatus.setToolTipText("最終受信 " + time + "　認証拒否 " + bridge.rejectedRequests() + " 件");
+    }
+
+    private void browserSettings() {
+        var credentials = writer.credentials();
+        var panel = new JPanel(new java.awt.GridLayout(0, 1, 0, 4));
+        var port = new JTextField(Integer.toString(bridge.port()));
+        panel.add(new JLabel("待ち受けポート（127.0.0.1）"));
+        panel.add(port);
+        if (credentials != null) {
+            panel.add(new JLabel("案件トークン"));
+            var token = new JTextField(credentials.token(), 45);
+            token.setEditable(false);
+            panel.add(token);
+            var origin = new JTextField(credentials.origin() == null ? "未ペアリング" : credentials.origin());
+            origin.setEditable(false);
+            panel.add(new JLabel("Firefox の Origin"));
+            panel.add(origin);
+        }
+        Object[] choices = credentials == null ? new Object[]{"ポートを保存", "閉じる"}
+                : new Object[]{"ポートを保存", "ペアリングを解除", "トークンを再発行", "閉じる"};
+        int choice = JOptionPane.showOptionDialog(this, panel, "ブラウザー連携", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, null, choices, choices[choices.length - 1]);
+        if (choice == 0) {
+            try {
+                bridge.start(Integer.parseInt(port.getText().strip()));
+                showBrowserStatus();
+            } catch (java.io.IOException | IllegalArgumentException failure) {
+                JOptionPane.showMessageDialog(this, "ポートを確認してください。\n" + failure.getMessage(),
+                        "ブラウザー連携", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (credentials != null && (choice == 1 || choice == 2)) {
+            writer.resetPairing(credentials.session(), choice == 2);
+        }
     }
 
     public void showStatus(CaseWriter.Status state) {
@@ -158,8 +221,15 @@ public final class MainTab extends JPanel {
                     JOptionPane.PLAIN_MESSAGE, null, null, defaultName);
             if (name != null) {
                 String input = name.toString().strip();
+                String topUrl = JOptionPane.showInputDialog(this, "TOP とする画面の URL", "案件を作る",
+                        JOptionPane.PLAIN_MESSAGE);
+                if (topUrl == null) return;
+                if (!SettingsPane.validTopUrl(topUrl.strip())) {
+                    JOptionPane.showMessageDialog(this, "TOP には完全な HTTP または HTTPS URL を入力してください");
+                    return;
+                }
                 saveDisplay();
-                writer.open(chosen, input.isEmpty() ? defaultName : input, recovery -> false);
+                writer.open(chosen, input.isEmpty() ? defaultName : input, topUrl.strip(), recovery -> false);
             }
         } else if (sourceBackup != null) {
             writer.restoreBackup(sourceBackup, chosen, this::confirmRecovery);
