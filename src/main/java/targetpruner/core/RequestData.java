@@ -41,7 +41,7 @@ public record RequestData(String method, boolean inScope, String host, int port,
                 request.host().toLowerCase(Locale.ROOT), request.port(), request.secure(), path, query, contentType, body);
     }
 
-    private static int bodyOffset(byte[] raw) {
+    public static int bodyOffset(byte[] raw) {
         for (int i = 1; i < raw.length; i++) {
             if (raw[i - 1] == '\n' && (raw[i] == '\n' || raw[i] == '\r' && i + 1 < raw.length && raw[i + 1] == '\n')) {
                 return raw[i] == '\n' ? i + 1 : i + 2;

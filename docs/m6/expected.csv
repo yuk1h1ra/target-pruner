@@ -1,0 +1,14 @@
+﻿No.,メソッド,URL,パラメーター,遷移,備考欄
+1,POST,http://shop.mock:8090/shop/measure/orders,user=demo,TOP > Sign in,
+2,GET,http://shop.mock:8090/shop/measure/item/1,,TOP > Sign in > Order 1,パスパラメーターではない場合、診断対象外です
+3,GET,http://shop.mock:8090/shop/measure/api/orders/1/summary,,TOP > Sign in > Order 1 > Load details,パスパラメーターではない場合、診断対象外です
+4,GET,http://shop.mock:8090/shop/measure/api/orders/1/prices,,TOP > Sign in > Order 1 > Load details,パスパラメーターではない場合、診断対象外です
+5,GET,http://shop.mock:8090/shop/measure/api/orders/1/stock,,TOP > Sign in > Order 1 > Load details,パスパラメーターではない場合、診断対象外です
+6,PUT,http://shop.mock:8090/shop/measure/api/orders/1/state,"{""quantity"":2}",TOP > Sign in > Order 1 > Replace order,
+7,PATCH,http://shop.mock:8090/shop/measure/api/orders/1/state,"{""status"":""ready""}",TOP > Sign in > Order 1 > Edit status,
+8,DELETE,http://shop.mock:8090/shop/measure/api/orders/1/state,,TOP > Sign in > Order 1 > Remove order,
+9,GET,http://shop.mock:8090/shop/measure/api/orders/1/twin,,TOP > Sign in > Order 1 > Parallel twins,パスパラメーターではない場合、診断対象外です／遷移要確認
+10,GET,http://shop.mock:8090/shop/measure/api/orders/1/check,,TOP > Sign in > Order 1 > Quick check,パスパラメーターではない場合、診断対象外です／遷移要確認
+11,GET,http://shop.mock:8090/shop/measure/api/orders/1/refresh,,TOP > Sign in > Order 1 > Quick check,パスパラメーターではない場合、診断対象外です／遷移要確認
+12,GET,http://shop.mock:8090/shop/measure/page/2,,TOP > Sign in > Next page,パスパラメーターではない場合、診断対象外です
+13,GET,http://shop.mock:8090/shop/measure/search?q={文字列},q=boots,TOP > Sign in > Keyword（Enter）,
