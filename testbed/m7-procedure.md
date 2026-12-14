@@ -63,6 +63,23 @@ M5 の測定案件は [M5 の手順](procedure.md#m5-の操作数を増やした
 
 再送を単独で確かめるときは、案件を閉じるか Burp 拡張をアンロードし、ブラウザーで `http://127.0.0.1:8090/shop/direct?id=restart` を開く。ブラウザー拡張を再読み込みして同じ案件を再開し、直通要求が届くことを確認する。受信待ちの確認には、設定画面の「待機中のイベント」と案件の `browser_event` にある要求の時刻・連番を使う。
 
+## Chromium の休止と未接続の判断
+
+`testbed/m7-suspend` の道具を使う。Chromium のリモートデバッグポート 9223 と、Burp で開いた Chrome 用の案件を前提にする。拡張の設定画面のタブは閉じておく（拡張のページとのメッセージで worker の休止が遅れないようにするため）。
+
+```sh
+# 無操作で 10 分: 受信の間隔と、worker の生成・破棄
+docker exec --user 1000:1000 target-pruner-m7 python3 /work/testbed/m7-suspend/idle.py /work/target/m7/chromium-idle.tpcase 600 /work/target/m7/replay/idle.log
+docker exec --user 1000:1000 target-pruner-m7-chromium node /work/testbed/m7-suspend/swwatch.mjs 600 /work/target/m7/replay/sw.log
+# worker を止めてから操作する（クリック前に stopsw の出力で停止を確かめる）
+docker exec --user 1000:1000 target-pruner-m7-chromium node /work/testbed/m7-suspend/stopsw.mjs shop.mock
+docker exec --user 1000:1000 target-pruner-m7-chromium node /work/testbed/m7-suspend/cdpclick.mjs shop.mock "text=Immediate API"
+# 届いたイベントと通信の対応
+docker exec --user 1000:1000 target-pruner-m7 python3 /work/testbed/m7-suspend/suspended.py /work/target/m7/chromium-idle.tpcase <開始ミリ秒> /work/target/m7/replay/suspend-case.log
+```
+
+`cdpclick.mjs` はタブを前面にしてから `Input.dispatchMouseEvent` で押す。背面のタブにはクリックが届かない。
+
 ## Chromium API プローブ
 
 `python3 /work/testbed/m7-probe/server.py` を Burp 側の Docker コンテナで実行する。同じネットワーク名前空間の Chromium をプロキシ指定なしで起動し、`--host-resolver-rules=MAP shop.mock 127.0.0.1` でプローブのホスト名を割り当てる。使い捨てプロファイルに `/work/testbed/m7-probe` を展開済み拡張として読み込む。`http://shop.mock:18090/` を開くと、フォーム送信、JSON 送信、履歴更新のイベントが `127.0.0.1:17322` のログに出る。30 秒周期のアラームも同じログで確認できる。

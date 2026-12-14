@@ -268,6 +268,36 @@ class CaseStoreTest {
     }
 
     @Test
+    void keepsChromeConnectedLongerThanFirefoxBeforeShowingOffline() throws Exception {
+        Path path = directory.resolve("online.tpcase");
+        var statuses = new LinkedBlockingQueue<CaseWriter.Status>();
+        var clock = new MovingClock();
+        try (var writer = new CaseWriter(clock, statuses::add, failure -> {})) {
+            writer.open(path, "online", recovery -> false);
+            await(statuses, state -> path.equals(state.path()));
+            for (String origin : List.of("chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp",
+                    "moz-extension://b67f755a-a396-487b-a72a-b9048a7689a1")) {
+                assertEquals(200, writer.pair(writer.credentials(), origin).status());
+                var heartbeat = new targetpruner.capture.BrowserBridge.Batch(1, "session", List.of());
+                assertEquals(200, writer.events(writer.credentials(), heartbeat).status());
+                assertTrue(writer.browserOnline(), origin);
+                clock.now += 31_000;
+                assertEquals(origin.startsWith("chrome-extension://"), writer.browserOnline(), origin);
+                clock.now += 44_000;
+                assertFalse(writer.browserOnline(), origin);
+            }
+        }
+    }
+
+    private static final class MovingClock extends Clock {
+        volatile long now = 1_797_000_000_000L;
+
+        @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+        @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+        @Override public Instant instant() { return Instant.ofEpochMilli(now); }
+    }
+
+    @Test
     void recoversCommittedWalAndDiscardsInterruptedTransaction() throws Exception {
         Path path = directory.resolve("interrupted.tpcase");
         String executable = System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java";

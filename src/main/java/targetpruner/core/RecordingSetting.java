@@ -7,7 +7,13 @@ public enum RecordingSetting {
     ACTION("attr.actionWindowMs", "操作の照合窓", 3000),
     NAVIGATION("attr.navigationMaxMs", "画面読み込みの上限", 10000),
     REPEAT("attr.repeatGapMs", "同時とみなす開始の差", 100),
-    OFFLINE("bridge.offlineAfterMs", "未接続と判断するまで", 30000);
+    OFFLINE("bridge.offlineAfterMs", "未接続と判断するまで（Firefox）", 30000),
+    OFFLINE_CHROME("bridge.offlineAfterChromeMs", "未接続と判断するまで（Chrome）", 75000);
+
+    /** The offline threshold for the paired extension: Chrome's service worker sends less often than Firefox. */
+    public static RecordingSetting offlineFor(String pairedOrigin) {
+        return pairedOrigin != null && pairedOrigin.startsWith("chrome-extension://") ? OFFLINE_CHROME : OFFLINE;
+    }
 
     public static final int MAX_MS = 600_000;
     public final String key;

@@ -213,8 +213,8 @@ public final class CaseStore implements AutoCloseable {
         });
     }
 
-    int recordingSetting(targetpruner.core.RecordingSetting key) throws SQLException {
-        return key.read(CaseRows.setting(db, key.key));
+    java.util.Map<targetpruner.core.RecordingSetting, Integer> recordingSettings() throws SQLException {
+        return CaseRows.recordingSettings(db);
     }
 
     public List<OutputSelector.Row> representatives(boolean includeBrowserOnly) throws SQLException {

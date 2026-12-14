@@ -91,6 +91,37 @@ class BrowserRecordingTest {
         }
     }
 
+    @Test
+    void judgesTheBrowserOfflineWithThePairedBrowsersThresholdOnRealClockTimes() throws Exception {
+        long start = 1_797_000_000_000L;
+        for (String origin : List.of("chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp",
+                "moz-extension://b67f755a-a396-487b-a72a-b9048a7689a1")) {
+            boolean chrome = origin.startsWith("chrome-extension://");
+            Path path = directory.resolve((chrome ? "chrome" : "firefox") + "-offline.tpcase");
+            try (var store = CaseStore.create(path, "offline", start)) {
+                var analysis = store.analysis();
+                store.setPairing(store.info().token(), origin);
+                store.record(batch("""
+                        {"seq":1,"time":%d,"type":"navigation","event":"committed","transitionType":"typed",
+                         "tabId":1,"url":"http://shop.test/"}
+                        """.formatted(start)), analysis, start + 100, u -> true);
+                var unseen = new Capture.Request(start + 20_000, true, "shop.test", 80, false, "GET",
+                        "http://shop.test/unseen?id=1", new byte[0]);
+                store.write(List.of(unseen), start + 20_010);
+                store.record(null, analysis, start + 30_500, u -> true);
+                var late = new Capture.Request(start + 50_000, true, "shop.test", 80, false, "GET",
+                        "http://shop.test/late?id=1", new byte[0]);
+                store.write(List.of(late), start + 50_010);
+                store.record(null, analysis, start + 60_500, u -> true);
+                var byUrl = new java.util.HashMap<String, targetpruner.model.ExchangeRow>();
+                store.snapshot(analysis).rows().forEach(row -> byUrl.put(row.url(), row));
+                assertEquals("ブラウザーで見えない通信", byUrl.get("http://shop.test/unseen?id=1").reason(), origin);
+                assertEquals(chrome ? "ブラウザーで見えない通信" : "ブラウザー未接続",
+                        byUrl.get("http://shop.test/late?id=1").reason(), origin);
+            }
+        }
+    }
+
     private static String request(long seq, long time, String path) {
         return ("{\"seq\":%d,\"time\":%d,\"type\":\"request\",\"tabId\":1,\"requestId\":\"r%d\","
                 + "\"requestType\":\"xmlhttprequest\",\"url\":\"http://shop.test%s\",\"method\":\"GET\"}")

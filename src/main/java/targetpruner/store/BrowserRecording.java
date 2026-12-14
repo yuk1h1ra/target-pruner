@@ -84,7 +84,7 @@ final class BrowserRecording {
         long window = timings.get(RecordingSetting.ACTION);
         long nav = timings.get(RecordingSetting.NAVIGATION);
         long lastReceived = setting(db, "bridge.lastReceived", 0);
-        long offline = timings.get(RecordingSetting.OFFLINE);
+        long offline = timings.get(RecordingSetting.offlineFor(pairedOrigin(db)));
         var routes = new BrowserRoutes(events, CaseRows.setting(db, "path.topUrl"), analysis, window, nav);
         var observations = routes.observations();
         var exchangeKeys = new HashMap<String, String>();
@@ -140,11 +140,17 @@ final class BrowserRecording {
         return new Refresh(receipts.getOrDefault(reportingSession, SequenceTracker.receipt(List.of(), now)), nextAt);
     }
 
+    private static String pairedOrigin(Connection db) throws SQLException {
+        try (var sql = db.createStatement(); var rows = sql.executeQuery("SELECT pairedOrigin FROM meta")) {
+            return rows.next() ? rows.getString(1) : null;
+        }
+    }
+
     private static long setting(Connection db, String name, long fallback) throws SQLException {
         String value = CaseRows.setting(db, name);
         if (value.isBlank()) return fallback;
         try {
-            return Math.max(0, Math.min(600_000, Long.parseLong(value)));
+            return Math.max(0, Long.parseLong(value));
         } catch (NumberFormatException invalid) {
             return fallback;
         }

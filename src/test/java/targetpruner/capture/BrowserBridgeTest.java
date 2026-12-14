@@ -17,6 +17,9 @@ class BrowserBridgeTest {
         assertEquals(0, BrowserBridge.authenticate(17321, HOST, AUTH, chrome, unpaired, true));
         assertEquals(403, BrowserBridge.authenticate(17321, HOST, AUTH, chrome + "/", unpaired, true));
         assertEquals(403, BrowserBridge.authenticate(17321, HOST, AUTH, chrome.replace('p', 'q'), unpaired, true));
+        assertEquals(403, BrowserBridge.authenticate(17321, HOST, AUTH,
+                "chrome-extension://NPDNKJPPAJOGIOELNDJEEJMIBDHNKJMP", unpaired, true));
+        assertEquals(403, BrowserBridge.authenticate(17321, HOST, AUTH, "chrome-extension://npdnkjpp", unpaired, true));
         var paired = new BrowserBridge.Credentials(new Object(), "case", "test-token", chrome);
         assertEquals(0, BrowserBridge.authenticate(17321, HOST, AUTH, chrome, paired, false));
         assertEquals(403, BrowserBridge.authenticate(17321, HOST, AUTH, ORIGIN, paired, true));
