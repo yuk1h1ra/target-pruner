@@ -80,6 +80,24 @@ docker exec --user 1000:1000 target-pruner-m7 python3 /work/testbed/m7-suspend/s
 
 `cdpclick.mjs` はタブを前面にしてから `Input.dispatchMouseEvent` で押す。背面のタブにはクリックが届かない。
 
+未接続の表示は、Chrome とペアリングした案件を Burp で開いて「接続中」になってから Chromium を終了し、最後の受信からの時間ごとに画面を撮って確かめる。
+
+```sh
+docker exec target-pruner-m7-chromium pkill -f chrome-linux/chrome
+docker exec --user 1000:1000 -e DISPLAY=:98 target-pruner-m7 python3 /work/testbed/m7-suspend/offline-shots.py /work/target/m7/chromium-idle.tpcase /work/target/m7/replay/offline /work/target/m7/replay/offline-shots.log 40 70 80
+```
+
+## CSV の比較のやり直し
+
+記録には、CSV を保存した後の試験で足した行がある。CSV を保存したときの最後の行（`reconnect?resume=1` の取得番号）より後を落とした写しを作ってから再処理し、出力の正解表と比べる。
+
+```sh
+docker exec --user 1000:1000 target-pruner-m7 python3 /work/testbed/score/m7-cut.py /work/target/m7/replay/ff-before.tpcase /work/target/m7/replay/ff-cut.tpcase 23
+docker exec --user 1000:1000 target-pruner-m7 java -cp /work/target/m7/replay/cls:/work/target/target-pruner-0.1.jar \
+  targetpruner.store.M7Replay /work/target/m7/replay/ff-cut.tpcase /work/target/m7/replay/ff-cut.csv
+docker exec --user 1000:1000 target-pruner-m7 python3 /work/testbed/score/m7-export.py /work/target/m7/replay/ff-cut.csv
+```
+
 ## Chromium API プローブ
 
 `python3 /work/testbed/m7-probe/server.py` を Burp 側の Docker コンテナで実行する。同じネットワーク名前空間の Chromium をプロキシ指定なしで起動し、`--host-resolver-rules=MAP shop.mock 127.0.0.1` でプローブのホスト名を割り当てる。使い捨てプロファイルに `/work/testbed/m7-probe` を展開済み拡張として読み込む。`http://shop.mock:18090/` を開くと、フォーム送信、JSON 送信、履歴更新のイベントが `127.0.0.1:17322` のログに出る。30 秒周期のアラームも同じログで確認できる。
