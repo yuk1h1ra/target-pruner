@@ -1,0 +1,26 @@
+== ff: burst.jar (24099b3) -> offline.jar
+16c16
+< # 9 row  16 GET http://shop.mock:8090/shop/burp-only?q=1 BURP NONE '' reason='ブラウザー未接続' override=None
+---
+> # 9 row  16 GET http://shop.mock:8090/shop/burp-only?q=1 BURP ESTIMATED 'TOP > Cart view > Immediate API' reason='ブラウザーで見えない通信' override=None
+19c19
+< wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+---
+> wrong_route=2 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== chromium: burst.jar (24099b3) -> offline.jar
+16c16
+< # 9 row  18 GET http://shop.mock:8090/shop/burp-only?q=1 BURP NONE '' reason='ブラウザー未接続' override=None
+---
+> # 9 row  18 GET http://shop.mock:8090/shop/burp-only?q=1 BURP ESTIMATED 'TOP > Cart view > Immediate API' reason='ブラウザーで見えない通信' override=None
+19c19
+< wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+---
+> wrong_route=2 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+== m5 burst
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}
+== m5 offline
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}

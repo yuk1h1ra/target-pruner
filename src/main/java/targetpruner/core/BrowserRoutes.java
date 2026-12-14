@@ -2,6 +2,7 @@ package targetpruner.core;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Function;
 
 public final class BrowserRoutes {
     public record Event(long seq, String type, long time, long tabId, long frameId, String kind, String label,
@@ -15,7 +16,8 @@ public final class BrowserRoutes {
             return new Link(route, confidence.equals("NONE") ? "NONE" : "ESTIMATED", reason);
         }
     }
-    public record Observation(RequestMatcher.Request request, Event done, Link link) {}
+    /** {@code segment} names the tab and the run of requests with no action or page load in between (§8.3 step 5). */
+    public record Observation(RequestMatcher.Request request, Event done, Link link, String segment) {}
     private record Tab(String session, long id) {}
     private record Action(long time, Node from, String name) {
         String route() { return from == null ? "" : from.route() + " > " + name; }
@@ -71,17 +73,20 @@ public final class BrowserRoutes {
         long navigationTime;
         final List<Action> actions = new ArrayList<>();
         final List<Pending> main = new ArrayList<>();
+        int segment;
     }
 
     private static final class Pending {
         final RequestMatcher.Request request;
         final Event event;
+        final String segment;
         Attribution attribution;
         Event done;
 
-        Pending(RequestMatcher.Request request, Event event, Attribution attribution) {
+        Pending(RequestMatcher.Request request, Event event, String segment, Attribution attribution) {
             this.request = request;
             this.event = event;
+            this.segment = segment;
             this.attribution = attribution;
         }
     }
@@ -107,7 +112,42 @@ public final class BrowserRoutes {
 
     public List<Observation> observations() {
         return requests.stream().map(r -> new Observation(r.request, r.done, r.event.tabId < 0
-                ? new Link("", "NONE", "タブに属さない通信") : r.attribution.link())).toList();
+                ? new Link("", "NONE", "タブに属さない通信") : r.attribution.link(), r.segment)).toList();
+    }
+
+    /** The duplicate key of a request seen only by the browser, from its method and URL. */
+    public String dupKey(RequestMatcher.Request request) {
+        URI uri = URI.create(request.url());
+        boolean secure = "https".equalsIgnoreCase(uri.getScheme());
+        int port = uri.getPort() < 0 ? (secure ? 443 : 80) : uri.getPort();
+        return analysis.classify(new targetpruner.model.Capture.Request("", 0, true, uri.getHost(), port, secure,
+                request.method(), request.url(), new byte[0])).dupKey();
+    }
+
+    /**
+     * Ids of the requests whose duplicate key repeats, with a pause, in one tab with no action or page load
+     * in between (detailed design §8.3 step 5). Requests that start within {@code burstMs} of the previous one
+     * form one burst; a group is repeated only when it has two bursts or more. Requests outside any tab are
+     * left out.
+     */
+    public static Set<String> repeated(List<Observation> observations, Function<Observation, String> dupKey,
+                                       long burstMs) {
+        var groups = new HashMap<List<String>, List<RequestMatcher.Request>>();
+        for (var observation : observations) {
+            if (observation.segment() == null) continue;
+            groups.computeIfAbsent(List.of(observation.segment(), Objects.toString(dupKey.apply(observation), "")),
+                    ignored -> new ArrayList<>()).add(observation.request());
+        }
+        var repeated = new HashSet<String>();
+        for (var group : groups.values()) {
+            group.sort(Comparator.comparingLong(RequestMatcher.Request::time));
+            int bursts = 1;
+            for (int i = 1; i < group.size(); i++) {
+                if (group.get(i).time() - group.get(i - 1).time() > burstMs) bursts++;
+            }
+            if (bursts > 1) group.forEach(request -> repeated.add(request.id()));
+        }
+        return repeated;
     }
 
     public Link fallback(long time) {
@@ -182,6 +222,7 @@ public final class BrowserRoutes {
                 Action action = new Action(e.time, state.node, label);
                 state.actions.removeIf(a -> e.time - a.time > window);
                 state.actions.add(action);
+                state.segment++;
                 allActions.put(e.time, action);
             }
             case "tabCreated" -> {
@@ -213,7 +254,8 @@ public final class BrowserRoutes {
                     reason = state.navigationReason;
                 }
                 var request = new RequestMatcher.Request(recorded.session + ":" + e.seq, e.method, e.url, e.time, e.bodyDigest);
-                var pending = new Pending(request, e, new Attribution(state.node, action, reason));
+                String segment = e.tabId < 0 ? null : recorded.session + ":" + e.tabId + ":" + state.segment;
+                var pending = new Pending(request, e, segment, new Attribution(state.node, action, reason));
                 var previous = active.put(requestKey, pending);
                 if (previous != null && previous.done == null) previous.done = e;
                 requests.add(pending);
@@ -233,6 +275,7 @@ public final class BrowserRoutes {
             return;
         }
         if (!"committed".equals(e.event) && !"historyStateUpdated".equals(e.event)) return;
+        if ("committed".equals(e.event)) state.segment++;
         var qualifiers = e.transitionQualifiers == null ? List.<String>of() : e.transitionQualifiers;
         var type = Objects.toString(e.transitionType, "");
         var actions = recent(state, e.time);
@@ -277,9 +320,12 @@ public final class BrowserRoutes {
             if (e.time - request.event.time <= navigationMax) request.attribution = attribution;
         }
         state.main.clear();
-        state.navigation = current;
-        state.navigationReason = reason;
-        state.navigationTime = e.time;
+        // A history update loads no document, so it opens no loading window (detailed design §8.3 step 4).
+        if (!"historyStateUpdated".equals(e.event)) {
+            state.navigation = current;
+            state.navigationReason = reason;
+            state.navigationTime = e.time;
+        }
         if (back || reset || type.equals("reload")) state.actions.clear();
     }
 }

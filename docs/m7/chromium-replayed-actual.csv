@@ -1,0 +1,11 @@
+﻿No.,メソッド,URL,パラメーター,遷移,備考欄
+1,GET,http://shop.mock:8090/shop/delay/2,,TOP > Product APIs,パスパラメーターではない場合、診断対象外です
+2,GET,http://shop.mock:8090/shop/products/41,,TOP > Product APIs,パスパラメーターではない場合、診断対象外です
+3,GET,http://shop.mock:8090/shop/twin?id={数値},id=1,TOP > Parallel twins,遷移要確認
+4,GET,http://sso.mock:8091/signin?app={文字列},app=shop,TOP > SSO tab,
+5,GET,http://sso.mock:8091/session?app={文字列},app=shop,TOP > SSO tab > SSO session,
+6,GET,http://shop.mock:8090/shop/cart/count?poll={数値},poll=1,TOP > Cart view,遷移要確認
+7,GET,http://shop.mock:8090/shop/now?from={文字列},from=button,TOP > Cart view > Immediate API,遷移要確認
+8,GET,http://shop.mock:8090/shop/burp-only?q={数値},q=1,TOP > Cart view > Immediate API,遷移要確認
+9,GET,http://shop.mock:8090/shop/late?from={文字列},from=timer,TOP > Cart view > Delayed API,
+10,GET,http://shop.mock:8090/shop/reconnect?resume={数値},resume=1,TOP > Cart view > Reconnect API,

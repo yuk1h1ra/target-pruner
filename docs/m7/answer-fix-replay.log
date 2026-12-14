@@ -1,0 +1,52 @@
+== ff: 指標（offline.jar で再処理、正解表は burp-only を §8.4 に合わせた版）
+# 1 row   1 GET http://shop.mock:8090/shop/ BOTH ESTIMATED 'TOP' reason='操作なし（自動の通信の可能性）' override=None
+# 2 row   2 GET http://shop.mock:8090/shop/products/41 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 3 row   5 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 3 row   6 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 4 row   7 GET http://sso.mock:8091/signin?app=shop BOTH CONFIRMED 'TOP > SSO tab' reason=None override=None
+# 5 row   8 GET http://sso.mock:8091/session?app=shop BOTH CONFIRMED 'TOP > SSO tab > SSO session' reason=None override=None
+# 6 row   9 GET http://shop.mock:8090/shop/cart/view BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 7 row  15 GET http://127.0.0.1:8090/shop/direct?id=1 BROWSER CONFIRMED 'TOP > Cart view > Direct API' reason=None override=None
+# 8 row  14 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+# 8 row  13 GET http://shop.mock:8090/shop/now?from=button BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override=None
+# 9 row  16 GET http://shop.mock:8090/shop/burp-only?q=1 BURP ESTIMATED 'TOP > Cart view > Immediate API' reason='ブラウザーで見えない通信' override=None
+#10 row  23 GET http://shop.mock:8090/shop/reconnect?resume=1 BOTH CONFIRMED 'TOP > Cart view > Reconnect API' reason=None override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+polling_rows=6 bridge_rows=0 bridge_browser_requests=0
+== ff: CSV（取得番号で切り詰めて再処理）
+kept captureNo <= 23; removed 4 rows
+UTF-8 BOM and CRLF PASS; actual=10 expected=10 data rows
+SHA-256: 64108e21b764ef1ca40586b8da568ce4e39097d4f9a6f7257a5c7f2392d50c27
+Different rows: 0
+== chromium: 指標（offline.jar で再処理、正解表は burp-only を §8.4 に合わせた版）
+# 1 row   1 GET http://shop.mock:8090/shop/ BOTH ESTIMATED 'TOP' reason='操作なし（自動の通信の可能性）' override=None
+# 2 row   5 GET http://shop.mock:8090/shop/products/41 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 3 row   6 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 3 row   7 GET http://shop.mock:8090/shop/twin?id=1 BOTH ESTIMATED 'TOP > Parallel twins' reason='同じ通信が複数' override=None
+# 4 row   8 GET http://sso.mock:8091/signin?app=shop BOTH CONFIRMED 'TOP > SSO tab' reason=None override=None
+# 5 row  10 GET http://sso.mock:8091/session?app=shop BOTH CONFIRMED 'TOP > SSO tab > SSO session' reason=None override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/view BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+# 7 row  19 GET http://127.0.0.1:8090/shop/direct?id=1 BROWSER CONFIRMED 'TOP > Cart view > Direct API' reason=None override=None
+# 8 row  17 GET http://shop.mock:8090/shop/late?from=timer BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override='TOP > Cart view > Delayed API'
+# 8 row  16 GET http://shop.mock:8090/shop/now?from=button BOTH ESTIMATED 'TOP > Cart view > Immediate API' reason='直前に複数の操作' override=None
+# 9 row  18 GET http://shop.mock:8090/shop/burp-only?q=1 BURP ESTIMATED 'TOP > Cart view > Immediate API' reason='ブラウザーで見えない通信' override=None
+#10 row  29 GET http://shop.mock:8090/shop/reconnect?resume=1 BOTH CONFIRMED 'TOP > Cart view > Reconnect API' reason=None override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=8/17 (47.1%)
+polling_rows=6 bridge_rows=0 bridge_browser_requests=0
+== chromium: CSV（取得番号で切り詰めて再処理）
+kept captureNo <= 29; removed 6 rows
+UTF-8 BOM and CRLF PASS; actual=10 expected=10 data rows
+SHA-256: 64108e21b764ef1ca40586b8da568ce4e39097d4f9a6f7257a5c7f2392d50c27
+Different rows: 0

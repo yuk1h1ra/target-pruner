@@ -54,6 +54,67 @@ class RecordingTest {
     }
 
     @Test
+    void keepsPageLoadsButNotSpaHistoryUpdatesAsLoadingNavigations() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Cart view"),
+                "{'seq':3,'time':1001,'type':'navigation','event':'historyStateUpdated','tabId':1,"
+                        + "'url':'http://shop.test/#/cart','transitionType':'link','transitionQualifiers':[]}",
+                request(4, 1003, 1, "/cart/view", "xmlhttprequest"),
+                request(5, 4003, 1, "/cart/count", "xmlhttprequest"),
+                action(6, 10000, 1, "/#/cart", "Orders"),
+                nav(7, 10050, "/orders", "link", ""),
+                request(8, 15000, 1, "/orders/api", "xmlhttprequest"));
+        var observations = routes.observations();
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "CONFIRMED", null), observations.get(0).link());
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "ESTIMATED", "操作なし（自動の通信の可能性）"),
+                observations.get(1).link());
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view > Orders", "CONFIRMED", null), observations.get(2).link());
+    }
+
+    @Test
+    void flagsRequestsWhoseDuplicateKeyRepeatsWithoutAnActionOrPageLoadInTheSameTab() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Cart view"),
+                request(3, 1002, 1, "/cart/view", "xmlhttprequest"),
+                request(4, 2002, 1, "/cart/count?poll=1", "xmlhttprequest"),
+                action(5, 2500, 2, "/", "Other tab"),
+                request(6, 3002, 1, "/cart/count?poll=2", "xmlhttprequest"),
+                action(7, 4000, 1, "/", "Orders"),
+                request(8, 4001, 1, "/cart/count?poll=3", "xmlhttprequest"),
+                nav(9, 5000, "/", "reload", ""),
+                request(10, 5100, 1, "/cart/count?poll=4", "xmlhttprequest"),
+                request(11, 5200, -1, "/cart/count?poll=5", "xmlhttprequest"),
+                request(12, 5300, -1, "/cart/count?poll=6", "xmlhttprequest"));
+        var observations = routes.observations();
+        var repeated = BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 100);
+        var ids = observations.stream().map(obs -> obs.request().id()).toList();
+        assertEquals(java.util.Set.of(ids.get(1), ids.get(2)), repeated);
+        assertEquals(new BrowserRoutes.Link("TOP > Cart view", "CONFIRMED", null), observations.get(1).link());
+        assertNull(observations.get(5).segment());
+    }
+
+    @Test
+    void treatsRequestsStartingTogetherAsOneBurstAndFlagsOnlyRepeatsAfterAPause() {
+        var routes = routes(
+                nav(1, 100, "/", "typed", ""),
+                action(2, 1000, 1, "/", "Product APIs"),
+                request(3, 1001, 1, "/delay/2", "xmlhttprequest"),
+                request(4, 1001, 1, "/delay/8", "xmlhttprequest"),
+                request(5, 1101, 1, "/delay/9", "xmlhttprequest"),
+                action(6, 5000, 1, "/", "Twins then poll"),
+                request(7, 5001, 1, "/twin?id=1", "xmlhttprequest"),
+                request(8, 5002, 1, "/twin?id=1", "xmlhttprequest"),
+                request(9, 5102, 1, "/twin?id=2", "xmlhttprequest"));
+        var observations = routes.observations();
+        var ids = observations.stream().map(obs -> obs.request().id()).toList();
+        assertEquals(java.util.Set.of(), BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 100));
+        assertEquals(java.util.Set.copyOf(ids),
+                BrowserRoutes.repeated(observations, obs -> routes.dupKey(obs.request()), 99));
+    }
+
+    @Test
     void reattachesAlternativeRootAndKeepsTablessAndAmbiguousRequestsForReview() {
         var routes = routes(
                 nav(1, 100, "/mypage", "auto_bookmark", ""),

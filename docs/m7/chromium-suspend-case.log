@@ -1,0 +1,30 @@
+event seq=2 request  http://shop.mock:8090/shop/snapshot?q=suspended time=1797219669943 received=1797219669966 delay=23
+event seq=3 requestDone  http://shop.mock:8090/shop/snapshot?q=suspended time=1797219669957 received=1797219669966 delay=9
+event seq=4 action  Product APIs time=1797219690548 received=1797219690553 delay=5
+event seq=5 request  http://shop.mock:8090/shop/products/41 time=1797219690549 received=1797219690553 delay=4
+event seq=6 request  http://shop.mock:8090/shop/delay/2 time=1797219690549 received=1797219690553 delay=4
+event seq=7 request  http://shop.mock:8090/shop/delay/8 time=1797219690549 received=1797219690553 delay=4
+event seq=8 requestDone  http://shop.mock:8090/shop/products/41 time=1797219690563 received=1797219690567 delay=4
+event seq=9 requestDone  http://shop.mock:8090/shop/delay/2 time=1797219692567 received=1797219692575 delay=8
+event seq=10 requestDone  http://shop.mock:8090/shop/delay/8 time=1797219698573 received=1797219698579 delay=6
+event seq=11 action  Immediate API time=1797219705589 received=1797219705614 delay=25
+event seq=12 request  http://shop.mock:8090/shop/now?from=button time=1797219705591 received=1797219705614 delay=23
+event seq=13 requestDone  http://shop.mock:8090/shop/now?from=button time=1797219705605 received=1797219705614 delay=9
+event seq=14 action  Orders time=1797219708683 received=1797219708708 delay=25
+event seq=15 request  http://shop.mock:8090/shop/orders/41 time=1797219708686 received=1797219708708 delay=22
+event seq=16 requestDone  http://shop.mock:8090/shop/orders/41 time=1797219708703 received=1797219708715 delay=12
+event seq=17 navigation committed http://shop.mock:8090/shop/orders/41 time=1797219708707 received=1797219708715 delay=8
+event seq=18 navigation completed http://shop.mock:8090/shop/orders/41 time=1797219708709 received=1797219708715 delay=6
+event seq=19 request  http://shop.mock:8090/favicon.ico time=1797219708709 received=1797219708715 delay=6
+event seq=20 requestDone  http://shop.mock:8090/favicon.ico time=1797219708724 received=1797219708728 delay=4
+event seq=21 requestDone  http://shop.mock:8090/shop/snapshot?q=suspended2 time=1797219711784 received=1797219711791 delay=7
+event seq=22 request  http://shop.mock:8090/shop/snapshot?q=suspended2 time=1797219711769 received=1797219711791 delay=22
+exchange 2 | http://shop.mock:8090/shop/snapshot?q=suspended | BOTH | ESTIMATED | 操作なし（自動の通信の可能性） |  | 1797219669954
+exchange 3 | http://shop.mock:8090/shop/products/41 | BOTH | CONFIRMED | None | TOP > Product APIs | 1797219690560
+exchange 4 | http://shop.mock:8090/shop/delay/8 | BOTH | CONFIRMED | None | TOP > Product APIs | 1797219690560
+exchange 5 | http://shop.mock:8090/shop/delay/2 | BOTH | CONFIRMED | None | TOP > Product APIs | 1797219690560
+exchange 6 | http://shop.mock:8090/shop/now?from=button | BOTH | CONFIRMED | None | TOP > Immediate API | 1797219705602
+exchange 7 | http://shop.mock:8090/shop/orders/41 | BOTH | CONFIRMED | None | TOP > Orders | 1797219708698
+exchange 8 | http://shop.mock:8090/favicon.ico | BOTH | CONFIRMED | None | TOP > Orders | 1797219708721
+exchange 9 | http://shop.mock:8090/shop/snapshot?q=suspended2 | BOTH | ESTIMATED | 操作なし（自動の通信の可能性） | TOP > Orders | 1797219711781
+gap rows=0 events=22 seq=1..22

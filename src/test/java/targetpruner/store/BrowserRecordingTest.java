@@ -55,6 +55,85 @@ class BrowserRecordingTest {
     }
 
     @Test
+    void marksRepeatedDuplicateKeysAsNeedingReviewForBurpAndBrowserOnlyRows() throws Exception {
+        Path path = directory.resolve("repeated.tpcase");
+        var view = new Capture.Request(1003, true, "shop.test", 80, false, "GET", "http://shop.test/cart/view", new byte[0]);
+        var first = new Capture.Request(2003, true, "shop.test", 80, false, "GET", "http://shop.test/cart/count?poll=1",
+                new byte[0]);
+        var second = new Capture.Request(3003, true, "shop.test", 80, false, "GET", "http://shop.test/cart/count?poll=2",
+                new byte[0]);
+        try (var store = CaseStore.create(path, "recording", 1000)) {
+            store.write(List.of(view, first, second), 3010);
+            var analysis = store.analysis();
+            store.record(batch("""
+                    {"seq":1,"time":100,"type":"navigation","event":"committed","transitionType":"typed",
+                     "tabId":1,"url":"http://shop.test/"}
+                    """, """
+                    {"seq":2,"time":1000,"type":"action","tabId":1,"label":"Cart view","pageUrl":"http://shop.test/"}
+                    """, request(3, 1001, "/cart/view"), request(4, 2001, "/cart/count?poll=1"),
+                    request(5, 3001, "/cart/count?poll=2"), request(6, 3500, "/feed?id=1"),
+                    request(7, 3700, "/feed?id=2"), done(8, 3510, 6), done(9, 3710, 7),
+                    request(10, 3800, "/item?id=1"), request(11, 3801, "/item?id=2"),
+                    done(12, 3810, 10), done(13, 3811, 11)), analysis, 20_000, u -> true);
+            var rows = store.snapshot(analysis).rows();
+            var byUrl = new java.util.HashMap<String, targetpruner.model.ExchangeRow>();
+            rows.forEach(row -> byUrl.put(row.url(), row));
+            assertFalse(byUrl.get("http://shop.test/cart/view").needsReview());
+            for (String url : List.of("http://shop.test/item?id=1", "http://shop.test/item?id=2")) {
+                assertFalse(byUrl.get(url).needsReview(), url);
+            }
+            for (String url : List.of("http://shop.test/cart/count?poll=1", "http://shop.test/cart/count?poll=2",
+                    "http://shop.test/feed?id=1", "http://shop.test/feed?id=2")) {
+                assertTrue(byUrl.get(url).needsReview(), url);
+                assertEquals(BrowserRecording.REPEATED, byUrl.get(url).reason(), url);
+            }
+            assertEquals("TOP > Cart view", byUrl.get("http://shop.test/cart/count?poll=2").transition());
+        }
+    }
+
+    @Test
+    void judgesTheBrowserOfflineWithThePairedBrowsersThresholdOnRealClockTimes() throws Exception {
+        long start = 1_797_000_000_000L;
+        for (String origin : List.of("chrome-extension://npdnkjppajogioelndjeejmibdhnkjmp",
+                "moz-extension://b67f755a-a396-487b-a72a-b9048a7689a1")) {
+            boolean chrome = origin.startsWith("chrome-extension://");
+            Path path = directory.resolve((chrome ? "chrome" : "firefox") + "-offline.tpcase");
+            try (var store = CaseStore.create(path, "offline", start)) {
+                var analysis = store.analysis();
+                store.setPairing(store.info().token(), origin);
+                store.record(batch("""
+                        {"seq":1,"time":%d,"type":"navigation","event":"committed","transitionType":"typed",
+                         "tabId":1,"url":"http://shop.test/"}
+                        """.formatted(start)), analysis, start + 100, u -> true);
+                var unseen = new Capture.Request(start + 20_000, true, "shop.test", 80, false, "GET",
+                        "http://shop.test/unseen?id=1", new byte[0]);
+                store.write(List.of(unseen), start + 20_010);
+                store.record(null, analysis, start + 30_500, u -> true);
+                var late = new Capture.Request(start + 50_000, true, "shop.test", 80, false, "GET",
+                        "http://shop.test/late?id=1", new byte[0]);
+                store.write(List.of(late), start + 50_010);
+                store.record(null, analysis, start + 60_500, u -> true);
+                var byUrl = new java.util.HashMap<String, targetpruner.model.ExchangeRow>();
+                store.snapshot(analysis).rows().forEach(row -> byUrl.put(row.url(), row));
+                assertEquals("ブラウザーで見えない通信", byUrl.get("http://shop.test/unseen?id=1").reason(), origin);
+                assertEquals(chrome ? "ブラウザーで見えない通信" : "ブラウザー未接続",
+                        byUrl.get("http://shop.test/late?id=1").reason(), origin);
+            }
+        }
+    }
+
+    private static String request(long seq, long time, String path) {
+        return ("{\"seq\":%d,\"time\":%d,\"type\":\"request\",\"tabId\":1,\"requestId\":\"r%d\","
+                + "\"requestType\":\"xmlhttprequest\",\"url\":\"http://shop.test%s\",\"method\":\"GET\"}")
+                .formatted(seq, time, seq, path);
+    }
+
+    private static String done(long seq, long time, long request) {
+        return "{\"seq\":%d,\"time\":%d,\"type\":\"requestDone\",\"requestId\":\"r%d\",\"statusCode\":200}"
+                .formatted(seq, time, request);
+    }
+
+    @Test
     void expiresUnmatchedSuccessfulBrowserRequestsAndDoesNotRestoreDeletedRows() throws Exception {
         Path path = directory.resolve("browser-only.tpcase");
         try (var store = CaseStore.create(path, "recording", 1000)) {

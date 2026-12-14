@@ -62,7 +62,7 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
     private Path backup;
     private volatile BrowserBridge.Credentials credentials;
     private volatile long browserReceived;
-    private volatile int offlineAfter = RecordingSetting.OFFLINE.defaultMs;
+    private volatile Map<RecordingSetting, Integer> timings = Map.of();
     private long refreshAt = Long.MAX_VALUE;
     private Predicate<String> browserScope = url -> false;
 
@@ -84,7 +84,9 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
     }
 
     public boolean browserOnline() {
-        return browserReceived > 0 && clock.millis() - browserReceived < offlineAfter;
+        var paired = credentials;
+        var offline = RecordingSetting.offlineFor(paired == null ? null : paired.origin());
+        return browserReceived > 0 && clock.millis() - browserReceived < timings.getOrDefault(offline, offline.defaultMs);
     }
 
     public long browserReceivedAt() {
@@ -271,7 +273,7 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
             var updated = new Analysis(rules, analysis.overrides());
             store.saveRules(updated, topUrl, reselect, rebuildKeys, recording);
             analysis = updated;
-            offlineAfter = recording.getOrDefault(RecordingSetting.OFFLINE, RecordingSetting.OFFLINE.defaultMs);
+            timings = store.recordingSettings();
             refreshAt = clock.millis();
         }, true);
     }
@@ -384,7 +386,7 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
         var info = candidate.info();
         long candidateCount = candidate.count();
         Analysis candidateAnalysis = candidate.analysis();
-        int candidateOffline = candidate.recordingSetting(RecordingSetting.OFFLINE);
+        var candidateTimings = candidate.recordingSettings();
         closeStore(store);
         store = candidate;
         analysis = candidateAnalysis;
@@ -394,7 +396,7 @@ public final class CaseWriter implements AutoCloseable, BrowserBridge.Receiver {
         session = caseSession;
         credentials = new BrowserBridge.Credentials(caseSession, name, info.token(), info.pairedOrigin());
         browserReceived = 0;
-        offlineAfter = candidateOffline;
+        timings = candidateTimings;
         refreshAt = clock.millis();
         error = null;
         backup = null;

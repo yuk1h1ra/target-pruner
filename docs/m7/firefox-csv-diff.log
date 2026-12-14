@@ -1,0 +1,4 @@
+UTF-8 BOM and CRLF PASS; actual=10 expected=10 data rows
+SHA-256: 090148939ee88f6f32ce8f3ded68292290309ebff46347feca099490c14c5359
+Row 6: expected ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '遷移要確認'], actual ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '']
+Different rows: 1

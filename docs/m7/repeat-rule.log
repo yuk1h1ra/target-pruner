@@ -1,0 +1,48 @@
+== M7 firefox after
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=3 wrongly_confirmed=2 needs_review=6/17 (35.3%)
+== M7 firefox rule
+# 2 row   3 GET http://shop.mock:8090/shop/delay/2 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 2 row   4 GET http://shop.mock:8090/shop/delay/8 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  10 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  11 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  12 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=10/17 (58.8%)
+== M7 chromium after
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH CONFIRMED 'TOP > Product APIs' reason=None override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH CONFIRMED 'TOP > Cart view' reason=None override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=3 wrongly_confirmed=2 needs_review=6/17 (35.3%)
+== M7 chromium rule
+# 2 row   4 GET http://shop.mock:8090/shop/delay/2 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 2 row   3 GET http://shop.mock:8090/shop/delay/8 BOTH ESTIMATED 'TOP > Product APIs' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  13 GET http://shop.mock:8090/shop/cart/count?poll=1 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  14 GET http://shop.mock:8090/shop/cart/count?poll=2 BOTH ESTIMATED 'TOP > Cart view' reason='繰り返しの通信（自動更新の可能性）' override=None
+# 6 row  15 GET http://shop.mock:8090/shop/cart/count?poll=3 BOTH ESTIMATED 'TOP > Cart view' reason='操作なし（自動の通信の可能性）' override=None
+expected=17 captured=17 missing=0 matched_both=15 wrong_source_or_join=0
+wrong_route=1 wrongly_confirmed=0 needs_review=10/17 (58.8%)
+== M5 after
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}
+== M5 rule
+expected=78 captured=78 review_ratio=37.18% unkeyed_rows=0 unknown_response_ids=[] gaps=0 cached_requests=7
+{"confirmed_poll": 0, "missing_browser": 0, "missing_observer": 0, "review": 29, "unmatched": 0, "wrong_confirmed": 30, "wrong_confirmed_normalized": 0, "wrong_join": 6, "wrong_normalized_route": 6, "wrong_route": 51}
+{"同じ通信が複数": 16, "操作なし（自動の通信の可能性）": 1, "直前に複数の操作": 12}
+== CSV firefox-after (answer rows 1-9)
+Row 6: expected ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '遷移要確認'], actual ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '']
+== CSV firefox-rule (answer rows 1-9)
+Row 1: expected ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です'], actual ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です／遷移要確認']
+== CSV chromium-after (answer rows 1-9)
+Row 6: expected ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '遷移要確認'], actual ['6', 'GET', 'http://shop.mock:8090/shop/cart/count?poll={数値}', 'poll=1', 'TOP > Cart view', '']
+== CSV chromium-rule (answer rows 1-9)
+Row 1: expected ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です'], actual ['1', 'GET', 'http://shop.mock:8090/shop/delay/2', '', 'TOP > Product APIs', 'パスパラメーターではない場合、診断対象外です／遷移要確認']

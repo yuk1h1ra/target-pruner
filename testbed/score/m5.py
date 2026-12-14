@@ -11,8 +11,9 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('case', type=Path)
 parser.add_argument('--proxy-history', type=Path, help='Burp HTTP history exported with all filters off')
+parser.add_argument('--answers', type=Path)
 args = parser.parse_args()
-answer_path = Path(__file__).resolve().parents[1] / 'answers' / 'click-origin.csv'
+answer_path = args.answers or Path(__file__).resolve().parents[1] / 'answers' / 'click-origin.csv'
 db = sqlite3.connect(args.case.resolve().as_uri() + '?mode=ro', uri=True)
 db.row_factory = sqlite3.Row
 capture = db.execute('''
@@ -41,11 +42,19 @@ with answer_path.open(encoding='utf-8') as answers:
         checked += 1
         needs_review = actual['linkConfidence'] != 'CONFIRMED' and not actual['reviewCleared']
         review += needs_review
-        incorrect = actual['automaticRoute'] != expected['route']
+        expected_source = expected['source']
+        automatic = expected_source == 'AUTO'
+        if automatic:
+            expected_source = 'BOTH'
+        incorrect = (actual['automaticRoute'] or '') != expected['route']
+        # A background poll belongs to the active page, with no confirming click.
+        if automatic and not needs_review:
+            incorrect = True
         wrong += incorrect
         wrong_confirmed += incorrect and actual['linkConfidence'] == 'CONFIRMED'
         matches += actual['source'] == 'BOTH'
-        wrong_join += actual['source'] != expected['source'] or observations.get(actual['browserRequestId']) != key
+        observation = None if expected_source == 'BURP' else key
+        wrong_join += actual['source'] != expected_source or observations.get(actual['browserRequestId']) != observation
         print(f'#{expected["step"]:>2} row {actual["captureNo"]:>3} {key[0]} {key[1]} '
               f'{actual["source"]} {actual["linkConfidence"]} {actual["automaticRoute"]!r} '
               f'reason={actual["linkReason"]!r} override={actual["transitionOverride"]!r}')

@@ -21,7 +21,7 @@ public final class BrowserBridge implements AutoCloseable {
     public static final int DEFAULT_PORT = 17321;
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
     private static final Pattern ORIGIN = Pattern.compile(
-            "moz-extension://[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+            "moz-extension://[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|chrome-extension://[a-p]{32}");
     private static final int MAX_BODY = 1024 * 1024;
 
     public record Credentials(Object session, String name, String token, String origin) {}
